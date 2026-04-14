@@ -1,0 +1,212 @@
+/* ===== RESET ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6f8;
+}
+
+/* ===== HEADER ===== */
+.header {
+    background: linear-gradient(90deg, #222, #444);
+    color: #fff;
+    padding: 18px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+    background: #fff;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #ddd;
+}
+
+.menu a {
+    margin-right: 20px;
+    text-decoration: none;
+    color: #333;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.menu a.active {
+    color: orange;
+    border-bottom: 2px solid orange;
+}
+
+.menu a:hover {
+    color: orange;
+}
+
+.topbar-right {
+    color: #666;
+    font-size: 14px;
+}
+
+/* ===== FILTER BAR (CENTER + PILL) ===== */
+/* ===== FILTER BAR CENTER CHUẨN ===== */
+.filter-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;        
+    margin: 20px auto;
+}
+
+/* bọc nút */
+.filter-bar-inner {
+    display: flex;
+    gap: 10px;
+    padding: 10px 15px;
+
+    background: #fff;
+    border-radius: 50px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.filter-bar button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 999px;
+    background: #eee;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+/* hover */
+.filter-bar button:hover {
+    background: #ddd;
+    transform: translateY(-2px);
+}
+
+/* active */
+.filter-bar button.active {
+    color: white;
+    transform: scale(1.05);
+}
+
+/* màu */
+.all-btn.active { background: #333; }
+.waiting-btn.active { background: linear-gradient(135deg,#ff9800,#ff5722); }
+.processing-btn.active { background: linear-gradient(135deg,#e53935,#ff1744); }
+.done-btn.active { background: linear-gradient(135deg,#4caf50,#2ecc71); }
+
+/* ===== CONTAINER ===== */
+.container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    padding: 20px;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+}
+
+/* ===== CARD ===== */
+.card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+    transition: 0.25s;
+    border-left: 6px solid #ccc;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+/* ===== STATUS ===== */
+.card.waiting {
+    border-left-color: #ff9800;
+}
+
+.card.processing {
+    border-left-color: #e53935;
+}
+
+.card.done {
+    border-left-color: #4caf50;
+    opacity: 0.85;
+}
+
+/* ===== TITLE ===== */
+.card h3 {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+/* ===== ITEM ===== */
+.item {
+    background: #f1f1f1;
+    padding: 6px 8px;
+    margin: 5px 0;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* ===== BUTTON ===== */
+.btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 11px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* START */
+.btn-start {
+    background: linear-gradient(135deg, #ff9800, #ff5722);
+    color: white;
+}
+
+/* DONE */
+.btn-done {
+    background: linear-gradient(135deg, #4caf50, #2ecc71);
+    color: white;
+}
+
+/* hover */
+.btn:hover {
+    transform: scale(1.04);
+    opacity: 0.95;
+}
+
+/* ===== EMPTY ===== */
+.container p {
+    text-align: center;
+    color: #888;
+    grid-column: 1 / -1;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1200px) {
+    .container {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 800px) {
+    .container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+}
