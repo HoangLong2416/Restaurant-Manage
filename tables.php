@@ -1,23 +1,5 @@
 <?php
-$tables = [
-    ["id"=>1,"status"=>"not_paid"],
-    ["id"=>2,"status"=>"not_paid"],
-    ["id"=>3,"status"=>"paid"],
-    ["id"=>4,"status"=>"paid"],
-    ["id"=>5,"status"=>"empty"],
-    ["id"=>6,"status"=>"not_paid"],
-    ["id"=>7,"status"=>"not_paid"],
-    ["id"=>8,"status"=>"empty"],
-    ["id"=>9,"status"=>"empty"],
-    ["id"=>10,"status"=>"empty"],
-];
-
-$free = 0; $not_paid = 0; $paid = 0;
-foreach($tables as $t){
-    if($t['status']=="empty") $free++;
-    if($t['status']=="not_paid") $not_paid++;
-    if($t['status']=="paid") $paid++;
-}
+$tables = range(1,10);
 ?>
 
 <!DOCTYPE html>
@@ -27,284 +9,236 @@ foreach($tables as $t){
 <title>Tables</title>
 
 <style>
-
-/* RESET */
 body{
     margin:0;
-    font-family:Arial;
-}
-
-/* LAYOUT */
-.layout{
-    display:flex;
-    height:100vh;
-}
-
-/* LEFT */
-.main{
-    width:70%;
-    background:#f5f5f5;
-    display:flex;
-    flex-direction:column;
+    font-family:Segoe UI;
+    background:#f4f6fb;
 }
 
 /* TOPBAR */
-.topbar {
-    background: #fff;
-    padding: 15px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #ddd;
-    font-family: Arial, sans-serif;
+.topbar{
+    background:#fff;
+    padding:15px 20px;
+    display:flex;
+    align-items:center;
+    gap:30px;
+    border-bottom:1px solid #ddd;
 }
 
-.menu a {
-    margin-right: 20px;
-    text-decoration: none;
-    color: #333;
-    font-weight: bold;
-    padding-bottom: 5px;
-    transition: 0.3s;
+.logo{
+    background:#2c1f1a;
+    color:#ffb366;
+    padding:10px;
+    border-radius:8px;
 }
 
-.menu a.active {
-    color: orange;
-    border-bottom: 2px solid orange;
+.menu a{
+    margin-right:20px;
+    text-decoration:none;
+    color:#666;
+    font-weight:500;
 }
 
-.menu a:hover {
-    color: orange;
-}
-
-/* CONTENT */
-.content{
-    flex:1;
-    padding:20px;
+.menu a.active{
+    color:#ff9900;
+    border-bottom:2px solid #ff9900;
 }
 
 /* FLOOR */
-.floor-btn button{
-    padding:8px 15px;
+.floor{
+    padding:15px 20px;
+}
+
+.floor button{
+    padding:6px 12px;
     border:none;
     border-radius:8px;
     margin-right:10px;
-    cursor:pointer;
-}
-
-.floor-btn .active{
-    background:orange;
+    background:#ff9900;
     color:white;
 }
 
 /* GRID */
 .tables{
+    padding:0 20px;
     display:grid;
     grid-template-columns:repeat(3,1fr);
     gap:15px;
-    margin-top:15px;
 }
 
 /* CARD */
-.table{
-    background:white;
+.card{
+    background:#eee;
     border-radius:12px;
     padding:15px;
-    position:relative;
+    cursor:pointer;
 }
 
-/* LINK phủ full card */
-.table-link{
-    display:block;
-    width:100%;
-    height:100%;
-    text-decoration:none;
-    color:black;
-}
-
-/* ICON tiền */
-.money-icon{
-    width:40px;
-    height:25px;
-    border-radius:6px;
-    margin-bottom:10px;
-    position:relative;
-}
-
-.money-icon::before{
-    content:"";
-    position:absolute;
-    width:100%;
-    height:100%;
-    border:2px solid currentColor;
-    border-radius:6px;
-}
-
-.money-icon::after{
-    content:"";
-    position:absolute;
-    width:10px;
-    height:10px;
-    background:currentColor;
-    border-radius:50%;
-    top:50%;
-    left:50%;
-    transform:translate(-50%,-50%);
-}
-
-.money-icon.not_paid{ color:orange; }
-.money-icon.paid{ color:green; }
-.money-icon.empty{ color:#ccc; }
-
-/* STATUS */
-.not_paid{
-    border-left:6px solid orange;
+/* CÓ KHÁCH */
+.has-data{
     background:#fff5e6;
-}
-
-.paid{
-    border-left:6px solid green;
-    background:#e8f8e8;
-}
-
-.empty{
-    background:#eee;
-}
-
-/* BADGE */
-.badge{
-    position:absolute;
-    top:10px;
-    right:10px;
-    padding:4px 8px;
-    border-radius:8px;
-    font-size:12px;
-}
-
-.badge.not_paid{
-    background:orange;
-    color:white;
-}
-
-.badge.paid{
-    background:green;
-    color:white;
+    border-left:6px solid orange;
 }
 
 /* BOTTOM */
 .bottom{
-    background:#fff;
-    padding:12px 20px;
+    margin:20px;
+    background:white;
+    padding:12px;
+    border-radius:12px;
     display:flex;
     justify-content:space-between;
-    border-top:1px solid #ddd;
 }
 
-.logout{
-    text-decoration:none;
-    color:#777;
+/* MODAL */
+.modal{
+    display:none;
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:rgba(0,0,0,0.5);
+    justify-content:center;
+    align-items:center;
 }
 
-.logout:hover{
-    color:orange;
-}
-
-/* RIGHT */
-.sidebar{
-    width:30%;
-    background:#2d2f36;
-    color:white;
+.modal-box{
+    background:white;
     padding:20px;
+    border-radius:12px;
+    width:300px;
 }
 
-.notification{
-    border-bottom:1px solid #555;
-    padding:10px 0;
+.modal-box input{
+    width:100%;
+    padding:8px;
+    margin-bottom:10px;
 }
 
+.modal-box button{
+    width:100%;
+    padding:10px;
+    border:none;
+    background:#ff9900;
+    color:white;
+    border-radius:8px;
+     margin-top:10px; 
+}
 </style>
 
 </head>
 
 <body>
 
-<div class="layout">
+<!-- TOPBAR -->
+<div class="topbar">
+    <div class="logo">🍽️</div>
 
-<!-- LEFT -->
-<div class="main">
-
-    <div class="topbar">
-        <div class="menu">
-            <a class="active">Tables</a>
-           <a href="Waiting line.php">Waiting Line</a>
-             <a href="revenue.php">Revenue</a>
-            <a href="employees.php">Employees</a>
-        </div>
-
-        <div>Fri 19:05 | Admin</div>
+    <div class="menu">
+        <a class="active">Tables</a>
+        <a href="waiting line.php">Waiting Line</a>
+        <a href="employees.php">Employees</a>
+        <a href="revenue.php">Revenue</a>
     </div>
-
-    <div class="content">
-
-        <div class="floor-btn">
-            <button class="active">1st Floor</button>
-        </div>
-
-        <div class="tables">
-
-        <?php foreach($tables as $t): ?>
-            <div class="table <?= $t['status'] ?>">
-
-               <a href="orders.php?table=<?= $t['id'] ?>" class="table-link">
-
-                    <div class="money-icon <?= $t['status'] ?>"></div>
-
-                    <h3><?= str_pad($t['id'], 2, "0", STR_PAD_LEFT) ?></h3>
-
-                    <?php if($t['status']=="empty"): ?>
-                        <p>Empty</p>
-                    <?php else: ?>
-                        <p>Dine in 18:30</p>
-                    <?php endif; ?>
-
-                    <?php if($t['status']=="not_paid"): ?>
-                        <span class="badge not_paid">Not Paid</span>
-                    <?php elseif($t['status']=="paid"): ?>
-                        <span class="badge paid">Paid</span>
-                    <?php endif; ?>
-
-                </a>
-
-            </div>
-        <?php endforeach; ?>
-
-        </div>
-
-    </div>
-
-    <div class="bottom">
-        <div>
-            Seats: Free <?= $free ?> | Not Paid <?= $not_paid ?> | Paid <?= $paid ?>
-        </div>
-
-        <a href="login.php" class="logout">Logout</a>
-    </div>
-
 </div>
 
-<!-- RIGHT -->
-<div class="sidebar">
-
-    <h3>Notifications</h3>
-
-    <div class="notification">Table 01 - Món ăn đã được chuẩn bị xong</div>
-    <div class="notification">Table 02 - Món ăn thêm đang được chuẩn bị</div>
-    <div class="notification">Table 03 - Thanh toán thành công</div>
-    <div class="notification">Table 07 - Yêu cầu thanh toán</div>
-
+<!-- FLOOR -->
+<div class="floor">
+    <button>1st Floor</button>
 </div>
 
+<!-- TABLES -->
+<div class="tables">
+<?php foreach($tables as $id): ?>
+<div class="card" id="table-<?= $id ?>" onclick="openModal(<?= $id ?>)">
+    <h3><?= str_pad($id,2,"0",STR_PAD_LEFT) ?></h3>
+    <p id="note-<?= $id ?>"></p>
 </div>
+<?php endforeach; ?>
+</div>
+
+<!-- BOTTOM -->
+<div class="bottom">
+    <div>Seats: 10 tables</div>
+    <a href="login.php">LOG OUT</a>
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal">
+    <div class="modal-box">
+        <h3>Bàn <span id="tableId"></span></h3>
+
+        <input id="customerName" placeholder="Tên khách">
+        <input id="people" type="number" placeholder="Số người">
+        <input id="note" placeholder="Ghi chú">
+
+       <button onclick="saveInfo()">Lưu</button>
+       <button onclick="goMenu()">Đặt món</button>
+    </div>
+</div>
+
+<script>
+let currentTable = null;
+
+function openModal(id){
+    currentTable = id;
+
+    document.getElementById("modal").style.display="flex";
+    document.getElementById("tableId").innerText = id;
+
+    document.getElementById("customerName").value =
+        localStorage.getItem("name_"+id) || "";
+
+    document.getElementById("people").value =
+        localStorage.getItem("people_"+id) || "";
+
+    document.getElementById("note").value =
+        localStorage.getItem("note_"+id) || "";
+}
+
+function saveInfo(){
+    let name = document.getElementById("customerName").value;
+    let people = document.getElementById("people").value;
+    let note = document.getElementById("note").value;
+
+    localStorage.setItem("name_"+currentTable, name);
+    localStorage.setItem("people_"+currentTable, people);
+    localStorage.setItem("note_"+currentTable, note);
+
+    updateTables();
+}
+
+/* UPDATE UI */
+function updateTables(){
+    for(let i=1;i<=10;i++){
+        let table = document.getElementById("table-"+i);
+        let name = localStorage.getItem("name_"+i);
+        let note = localStorage.getItem("note_"+i);
+        let people = localStorage.getItem("people_"+i);
+
+        table.className = "card";
+
+        if(name){
+            table.classList.add("has-data");
+        }
+
+        document.getElementById("note-"+i).innerText =
+    (note || "") + (people ? " - " + people + " người" : "");
+    }
+}
+
+/* LOAD */
+window.onload = updateTables;
+
+/* CLOSE MODAL */
+window.onclick = function(e){
+    if(e.target.id==="modal"){
+        document.getElementById("modal").style.display="none";
+    }
+}
+function goMenu(){
+    window.location.href = "orders.php?table=" + currentTable;
+}
+</script>
 
 </body>
 </html>

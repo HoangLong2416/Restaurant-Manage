@@ -1405,4 +1405,28 @@ flex: 1;
     background:#ff9900;
     color:white;
 }
+/* chưa có khách */
+.empty{
+    background:#ddd !important;
+}
 
+/* đã có khách */
+.has-data{
+    background:#ffcc80 !important;
+    border-left:6px solid orange !important;
+}
+/* reset trạng thái */
+.card{
+    background:white;
+}
+
+/* chưa có khách */
+.empty{
+    background:#ddd !important;
+}
+
+/* có khách */
+.has-data{
+    background:#ffcc80 !important;
+    border-left:6px solid orange !important;
+}

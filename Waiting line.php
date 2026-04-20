@@ -6,7 +6,7 @@ require_once 'config/connect.php';
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Kitchen - Waiting Line</title>
+<title>Kitchen</title>
 
 <link rel="stylesheet" href="css/waiting_line.css">
 
@@ -15,7 +15,7 @@ require_once 'config/connect.php';
 <body>
 
 <!-- HEADER -->
-<div class="header">Waiting Line</div>
+<div class="header">The Line</div>
 
 <!-- TOPBAR -->
 <div class="topbar">
@@ -27,7 +27,7 @@ require_once 'config/connect.php';
     </div>
 
     <div class="topbar-right">
-        <span><?= date('D H:i') ?> | Admin</span>
+        <span id="live-time">--:--:--</span> | Admin
     </div>
 </div>
 
@@ -35,23 +35,33 @@ require_once 'config/connect.php';
 <div class="filter-bar">
     <div class="filter-bar-inner">
 
-    <button onclick="setFilter('all')"> All</button>
-    <button onclick="setFilter(0)"> Waiting</button>
-    <button onclick="setFilter(1)"> Processing</button>
-    <button onclick="setFilter(2)"> Done</button>
+        <button class="all-btn active" onclick="setFilter('all', this)">All</button>
+        <button class="waiting-btn" onclick="setFilter(0, this)">Waiting</button>
+        <button class="processing-btn" onclick="setFilter(1, this)">Processing</button>
+        <button class="done-btn" onclick="setFilter(2, this)">Done</button>
+
+    </div>
 </div>
 
-<div class="container" id="orders"></div>
-
-    <!-- loading ban đầu -->
+<div class="container" id="orders">
     <p style="text-align:center; padding:20px;">
         Đang tải đơn...
     </p>
-
 </div>
 
-<!-- JS REALTIME -->
-<script src="js/waiting_line.js"></script>
+<!-- CLOCK -->
+<script>
+setInterval(() => {
+    const el = document.getElementById("live-time");
+    if (el) {
+        const now = new Date();
+        el.innerText = now.toLocaleTimeString('vi-VN');
+    }
+}, 1000);
+</script>
+
+<!-- có defer để tránh lỗi timing -->
+<script src="js/waiting_line.js" defer></script>
 
 </body>
 </html>

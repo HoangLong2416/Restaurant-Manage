@@ -1,14 +1,44 @@
-// ================= FILTER =================
+console.log("JS LOADED");
+// ================= INIT =================
 let currentFilter = 'all';
 
-function setFilter(status, el) {
-    currentFilter = status;
+// chạy sau khi DOM load
+document.addEventListener("DOMContentLoaded", function () {
 
-    // remove active
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    loadOrders();
+    setInterval(loadOrders, 3000);
+});
+
+
+// ================= CLOCK =================
+function updateClock() {
+    const now = new Date();
+
+    const day = now.toLocaleDateString('en-US', { weekday: 'short' });
+    const time = now.toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
+
+    const el = document.getElementById('live-time');
+    if (el) {
+        el.innerText = `${day} ${time}`;
+    }
+}
+
+
+// ================= FILTER =================
+function setFilter(status, el) {
+
+    currentFilter = (status === 'all') ? 'all' : Number(status);
+
     document.querySelectorAll('.filter-bar button')
         .forEach(btn => btn.classList.remove('active'));
 
-    // add active đúng nút
     if (el) el.classList.add('active');
 
     loadOrders();
@@ -20,8 +50,6 @@ function loadOrders() {
     fetch('get_orders.php')
     .then(res => res.json())
     .then(data => {
-
-        console.log("DATA:", data);
 
         const container = document.getElementById('orders');
 
@@ -35,14 +63,14 @@ function loadOrders() {
 
         data.forEach(order => {
 
-            const status = parseInt(order.TrangThai);
+            const status = Number(order.TrangThai);
 
-            // ================= FILTER =================
-            if (currentFilter !== 'all' && status != currentFilter) return;
+            // FILTER
+            if (currentFilter !== 'all' && status !== currentFilter) return;
 
             hasData = true;
 
-            // ================= CLASS =================
+            // CLASS
             let cardClass = '';
             if (status === 0) cardClass = 'waiting';
             if (status === 1) cardClass = 'processing';
@@ -56,7 +84,7 @@ function loadOrders() {
                     <div class="item-list">
             `;
 
-            // ================= ITEMS =================
+            // ITEMS
             if (order.items && order.items.length > 0) {
                 order.items.forEach(item => {
                     html += `
@@ -71,12 +99,12 @@ function loadOrders() {
 
             html += `</div>`;
 
-            // ================= BUTTON =================
+            // BUTTON
             if (status === 0) {
                 html += `
                     <button class="btn btn-start"
                         onclick="updateStatus(${order.id}, 1)">
-                        🔥 BẮT ĐẦU NẤU
+                        BẮT ĐẦU NẤU
                     </button>
                 `;
             }
@@ -85,7 +113,7 @@ function loadOrders() {
                 html += `
                     <button class="btn btn-done"
                         onclick="updateStatus(${order.id}, 2)">
-                        ✅ HOÀN THÀNH
+                        HOÀN THÀNH
                     </button>
                 `;
             }
@@ -120,8 +148,3 @@ function updateStatus(id, status) {
     .then(() => loadOrders())
     .catch(err => console.error("❌ Lỗi update:", err));
 }
-
-
-// ================= AUTO RELOAD =================
-setInterval(loadOrders, 3000);
-loadOrders();

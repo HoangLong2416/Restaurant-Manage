@@ -1,303 +1,467 @@
+<?php
+date_default_timezone_set("Asia/Ho_Chi_Minh");
+
+$orders = [
+    ["id"=>"01","table"=>"Bàn 1","time"=>date("H:i"),"status"=>"Đang làm","paid"=>false,"date"=>date("Y-m-d"),"items"=>["Heineken x2","Coca x1"]],
+    ["id"=>"02","table"=>"Bàn 2","time"=>date("H:i", strtotime("-30 minutes")),"status"=>"Hoàn thành","paid"=>true,"date"=>date("Y-m-d"),"items"=>["Tiger x3"]],
+    ["id"=>"03","table"=>"Bàn 3","time"=>date("H:i", strtotime("-1 hour")),"status"=>"Đang làm","paid"=>false,"date"=>date("Y-m-d"),"items"=>["Pepsi x2"]],
+];
+?>
+
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Restaurant Dashboard</title>
+<title>Restaurant Luxury</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 <style>
 
-/* ===== RESET ===== */
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:Segoe UI;background:#f4f6fb;}
-
-/* ===== LAYOUT ===== */
-.container{
-    display:flex;
-    height:100vh;
+.page{
+    display:none;
 }
 
-/* ===== SIDEBAR ===== */
-.sidebar{
-    width:220px;
-    background:#2c1f1a;
-    color:white;
+/* ===== BODY ===== */
+body{
+    font-family:Segoe UI;
+    background:#f7f3ef;
+    margin:0;
     padding:20px;
 }
 
-.sidebar h2{
-    margin-bottom:30px;
-    color:#ffb366;
-}
-
-.sidebar a{
-    display:block;
-    padding:12px;
-    margin-bottom:10px;
-    border-radius:8px;
-    cursor:pointer;
-    color:#ddd;
-    text-decoration:none;
-}
-
-.sidebar a:hover{
-    background:#ff9900;
-    color:white;
-}
-
-.sidebar a.active{
-    background:#ff9900;
-    color:white;
-}
-
-/* ===== CONTENT ===== */
-.content{
-    flex:1;
-    padding:20px;
-}
-
-/* ===== DASHBOARD ===== */
-.dashboard-empty{
-    margin-top:50px;
+/* ===== TITLE ===== */
+h1{
     text-align:center;
-    font-size:20px;
-    color:#888;
+    color:#3b2a24;
 }
 
-/* ===== TABLE ===== */
-.table{
-    width:100%;
-    background:white;
-    border-radius:12px;
-    overflow:hidden;
-}
-
-.table th{
-    background:#f2f2f2;
-}
-
-.table td, .table th{
-    padding:12px;
+#clock{
     text-align:center;
-}
-
-/* ===== STATUS ===== */
-.status-done{color:green;font-weight:bold;}
-.status-doing{color:orange;font-weight:bold;}
-.status-cancel{color:red;font-weight:bold;}
-
-/* ===== BUTTON ===== */
-.cancel-btn{
-    background:#ff4d4d;
-    color:white;
-    border:none;
-    padding:6px 12px;
-    border-radius:6px;
-    cursor:pointer;
-}
-
-.cancel-btn:hover{
-    background:#cc0000;
-}
-
-/* ===== CARDS ===== */
-.cards{
-    display:flex;
-    gap:20px;
+    color:#7a5c3a;
     margin-bottom:20px;
 }
 
-.card{
-    flex:1;
-    background:white;
+/* ===== BOX ===== */
+.box{
+    background:linear-gradient(135deg,#3b2a24,#5a3d2b);
+    border-radius:20px;
     padding:20px;
-    border-radius:12px;
-}
-
-/* ===== CHART ===== */
-.chart-box{
-    background:white;
-    padding:20px;
-    border-radius:12px;
-    height:400px;
-}
-
-.chart-controls{
-    margin:10px 0;
-}
-
-.btn-toggle{
-    padding:6px 12px;
-    border:none;
-    background:#eee;
-    border-radius:6px;
-    cursor:pointer;
-}
-
-.btn-toggle.active{
-    background:#ff9900;
+    margin-bottom:25px;
     color:white;
 }
 
-canvas{
-    width:100%!important;
-    height:300px!important;
+.box h2{
+    color:#f4c542;
+}
+
+/* ===== FILTER ===== */
+.filter{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+.filter input,
+.filter select{
+    padding:8px 12px;
+    border-radius:20px;
+    border:none;
+    background:#f5e6d3;
+    color:#3b2a24;
+}
+
+/* ===== TABLE ===== */
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:#fffaf5;
+    border-radius:15px;
+    overflow:hidden;
+}
+
+.box table{
+    color:#333;
+}
+
+th{
+    background:#f5e6d3;
+    color:#5a3d2b;
+    padding:12px;
+}
+
+td{
+    padding:12px;
+    text-align:center;
+    color:#333;
+}
+
+tr:hover{
+    background:#fdf2e3;
+}
+
+/* ===== STATUS ===== */
+.unpaid{
+    color:#d35400;
+    font-weight:bold;
+}
+
+.paid{
+    color:#27ae60;
+    font-weight:bold;
+}
+
+/* ===== BUTTON ===== */
+button{
+    padding:6px 14px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+.pay{
+    background:#f4c542;
+    color:#3b2a24;
+}
+
+.update{
+    background:#5a3d2b;
+    color:white;
+}
+
+.print{
+    background:#c19a6b;
+    color:white;
+}
+
+button:hover{
+    opacity:0.85;
+}
+
+select{
+    padding:5px 10px;
+    border-radius:8px;
+}
+
+i{
+    margin-right:5px;
+}
+
+/* ===== TOPBAR ===== */
+.topbar{
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:25px;
+    background:#ffffff;
+    padding:10px 20px;
+    border-bottom:1px solid #ddd;
+    font-size:16px;
+    position:sticky;
+    top:0;
+    z-index:999;
+}
+
+.topbar span{
+    cursor:pointer;
+    color:#444;
+}
+
+.topbar span:hover{
+    color:#f4c542;
+}
+
+.topbar .active{
+    color:#f4c542;
+    font-weight:bold;
+    border-bottom:2px solid #f4c542;
+}
+
+.topbar .right{
+    margin-left:auto;
+}
+
+.menu a {
+    margin-right: 20px;
+    text-decoration: none;
+    color: #333;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.menu a:hover {
+    color: orange;
+}
+
+.topbar-right {
+    color: #666;
+    font-size: 14px;
+}
+
+.menu a.active {
+    color: orange;
+    border-bottom: 2px solid orange;
+}
+
+.page{
+    display:none;
 }
 
 </style>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 </head>
 
 <body>
+<!-- TOPBAR -->
+<div class="topbar">
+    <div class="menu">
+       <a href="tables.php">Tables</a>
+       <a href="Waiting line.php">Waiting line</a>
+       <a href="revenue.php" class="active">Revenue</a>
+       <a href="employees.php">Employees</a>
+    </div>
 
-<div class="container">
+    <div class="right">
+        <span id="topClock"></span> | Admin
+    </div>
+</div>
+<div class="container"></div>
 
-<!-- SIDEBAR -->
-<div class="sidebar">
-    <h2>🍽️ Restaurant</h2>
+<div id="orders" class="page"></div>
 
-    <a class="active" onclick="showPage('dashboard', this)">Dashboard</a>
-    <a onclick="showPage('orders', this)">Orders</a>
-    <a onclick="showPage('revenue', this)">Revenue</a>
+<h1><i class="fa-solid fa-utensils"></i> Restaurant Luxury</h1>
+<p id="clock"></p>
+
+<div class="box">
+    <h2><i class="fa-solid fa-bell"></i> Thông báo hệ thống</h2>
+    <div id="notifyBox"></div>
 </div>
 
-<!-- CONTENT -->
-<div class="content">
+<!-- ===== BẢNG 1 ===== -->
+<div class="box">
+<h2><i class="fa-solid fa-credit-card"></i> Quản lý thanh toán</h2>
 
-<!-- ORDERS -->
-<div id="orders" class="page" style="display:none;">
-   <div class="top-menu">
-    <a href="tables.php" class="active">Tables</a>
-    <a href="Waiting line.php">Waiting line</a>
-    <a href="revenue.php">Revenue</a>
-    <a href="employees.php">Employees</a>
+<div class="filter">
+<input type="date" id="filterDate" value="<?= date('Y-m-d') ?>">
+
+<select id="filterStatus">
+<option value="unpaid">Chưa thanh toán</option>
+<option value="paid">Đã thanh toán</option>
+<option value="all">Tất cả</option>
+</select>
+
+<button onclick="filterOrders()">
+<i class="fa-solid fa-filter"></i> Lọc
+</button>
 </div>
 
-<h2>📋Orders</h2>
+<table id="orderTable">
+<tr>
+<th>ID</th>
+<th>Bàn</th>
+<th>Thời gian</th>
+<th>Trạng thái</th>
+<th>Thanh toán</th>
+<th>Hành động</th>
+</tr>
 
-    <table class="table">
-        <tr>
-            <th>ID</th>
-            <th>Bàn</th>
-            <th>Thời gian</th>
-            <th>Trạng thái</th>
-            <th>Hành động</th>
-        </tr>
+<?php foreach($orders as $o): ?>
+<tr data-date="<?= $o['date'] ?>" data-paid="<?= $o['paid']?'paid':'unpaid' ?>">
 
-        <tr>
-<td>#001</td>
-            <td>Bàn 1</td>
-            <td>10:30</td>
-            <td class="status-done">Hoàn thành</td>
-            <td><button class="cancel-btn">Hủy</button></td>
-        </tr>
+<td><?= $o['id'] ?></td>
+<td><?= $o['table'] ?></td>
+<td><?= $o['time'] ?></td>
+<td><?= $o['status'] ?></td>
 
-        <tr>
-            <td>#002</td>
-            <td>Bàn 2</td>
-            <td>11:00</td>
-            <td class="status-doing">Đang làm</td>
-            <td><button class="cancel-btn">Hủy</button></td>
-        </tr>
+<td class="<?= $o['paid']?'paid':'unpaid' ?>">
+<?= $o['paid']
+? "<i class='fa-solid fa-circle-check'></i> Đã thanh toán"
+: "<i class='fa-solid fa-circle-xmark'></i> Chưa thanh toán" ?>
+</td>
 
-        <tr>
-            <td>#003</td>
-            <td>Bàn 3</td>
-            <td>12:30</td>
-            <td class="status-cancel">Hủy món</td>
-            <td><button class="cancel-btn">Hủy</button></td>
-        </tr>
-    </table>
+<td>
+<?php if(!$o['paid']): ?>
+<button class="pay" onclick="payOrder(this)">
+<i class="fa-solid fa-money-bill-wave"></i> Thanh toán
+</button>
+<?php else: ?>✔<?php endif; ?>
+</td>
+
+</tr>
+<?php endforeach; ?>
+</table>
 </div>
 
-<!-- REVENUE -->
+<!-- ===== BẢNG 2 ===== -->
+<div class="box">
+<h2><i class="fa-solid fa-clipboard-list"></i> Chi tiết đơn hàng</h2>
+
+<table>
+<tr>
+<th>ID</th>
+<th>Bàn</th>
+<th>Món</th>
+<th>Trạng thái</th>
+<th>Hành động</th>
+</tr>
+
+<?php foreach($orders as $o): ?>
+<tr>
+<td><?= $o['id'] ?></td>
+<td><?= $o['table'] ?></td>
+
+<td>
+<?php foreach($o['items'] as $item){
+    echo $item."<br>";
+} ?>
+</td>
+
+<td>
+<select>
+<option <?= $o['status']=="Đang làm"?"selected":"" ?>>Đang làm</option>
+<option <?= $o['status']=="Hoàn thành"?"selected":"" ?>>Hoàn thành</option>
+<option>Hủy</option>
+</select>
+</td>
+
+<td>
+<button class="update" onclick="updateStatus(this)">
+<i class="fa-solid fa-pen"></i> Cập nhật
+</button>
+
+<button class="print" onclick="printBill()">
+<i class="fa-solid fa-print"></i> In hóa đơn
+</button>
+</td>
+</tr>
+<?php endforeach; ?>
+</table>
+</div>
+</div>
+
 <div id="revenue" class="page" style="display:none;">
-    <h2>📊 Doanh thu</h2>
-
-    <div class="cards">
-        <div class="card">
-            <h4>Today</h4>
-            <p>$987</p>
-        </div>
-
-        <div class="card">
-            <h4>Total Orders</h4>
-            <p>853</p>
-        </div>
-
-        <div class="card">
-            <h4>Active</h4>
-            <p>36</p>
-        </div>
-    </div>
-
-    <div class="chart-box">
-
-        <div class="chart-controls">
-            <button class="btn-toggle active" onclick="changeChart('week',this)">Tuần</button>
-            <button class="btn-toggle" onclick="changeChart('month',this)">Tháng</button>
-        </div>
-
-        <canvas id="chart"></canvas>
-    </div>
-
+    <h1>📊 Revenue</h1>
 </div>
 
+<div id="staff" class="page" style="display:none;">
+<h1>👨‍🍳 Employees</h1>
 </div>
+
+<div id="dashboard" class="page" style="display:none;">
+    <h1>🏠 Dashboard</h1>
 </div>
 
 <script>
 
-/* ===== CHUYỂN TAB ===== */
-function showPage(page, el){
-    document.querySelectorAll(".page").forEach(p=>p.style.display="none");
-    document.getElementById(page).style.display="block";
+/* CLOCK */
+setInterval(()=>{
+    let now=new Date();
+    document.getElementById("clock").innerHTML=
+    "<i class='fa-solid fa-clock'></i> "+now.toLocaleString();
+},1000);
 
-    document.querySelectorAll(".sidebar a").forEach(a=>a.classList.remove("active"));
-    el.classList.add("active");
+/* THANH TOÁN */
+function payOrder(btn){
+    let row=btn.closest("tr");
+    let status=row.children[4];
+
+    status.innerHTML="<i class='fa-solid fa-circle-check'></i> Đã thanh toán";
+    status.className="paid";
+
+    row.dataset.paid="paid";
+    row.dataset.date=new Date().toISOString().split("T")[0];
+
+    document.getElementById("filterStatus").value="paid";
+
+    filterOrders();
+    btn.remove();
 }
 
-/* ===== CHART ===== */
-const dataSet = {
-    week:{
-        labels:["T2","T3","T4","T5","T6","T7","CN"],
-        data:[650,840,720,987,1200,1500,1350]
-    },
-    month:{
-        labels:["W1","W2","W3","W4"],
-        data:[5400,6200,5800,7100]
-    }
-};
+/* FILTER */
+function filterOrders(){
+    let date=document.getElementById("filterDate").value;
+    let status=document.getElementById("filterStatus").value;
 
-const ctx = document.getElementById("chart");
+    document.querySelectorAll("#orderTable tr").forEach((row,i)=>{
+        if(i===0)return;
 
-const chart = new Chart(ctx,{
-    type:"bar",
-    data:{
-        labels:dataSet.week.labels,
-        datasets:[{
-            data:dataSet.week.data,
-            backgroundColor:"#ff9900",
-            borderRadius:10
-        }]
-    },
-    options:{
-        responsive:true,
-        maintainAspectRatio:false,
-        plugins:{legend:{display:false}}
-    }
+        let show=true;
+
+        if(date && row.dataset.date!==date) show=false;
+        if(status==="paid" && row.dataset.paid!=="paid") show=false;
+        if(status==="unpaid" && row.dataset.paid!=="unpaid") show=false;
+
+        row.style.display=show?"":"none";
+    });
+}
+
+/* UPDATE */
+function updateStatus(btn){
+    alert("✔ Đã cập nhật");
+}
+
+/* PRINT */
+function printBill(){
+    alert("🧾 In hóa đơn thành công");
+}
+
+/* AJAX */
+function loadNotifications(){
+
+    fetch("notification.php") // đường dẫn tới file PHP
+    .then(response => response.json())
+    .then(data => {
+
+        let html = "";
+
+        data.forEach(n => {
+    html += `
+    <div onclick="handleClick(\`${n.message}\`)"
+         style="padding:10px;border-bottom:1px solid #ddd;cursor:pointer;">
+        🔔 ${n.message}
+        <b style="color:#f4c542;">(${n.status})</b>
+    </div>
+`;
 });
 
-function changeChart(type,btn){
-    document.querySelectorAll(".btn-toggle").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-
-    chart.data.labels = dataSet[type].labels;
-    chart.data.datasets[0].data = dataSet[type].data;
-    chart.update();
+        document.getElementById("notifyBox").innerHTML = html;
+    });
 }
 
+// 🔥 chạy mỗi 3 giây
+setInterval(loadNotifications, 3000);
+
+// chạy ngay khi mở trang
+loadNotifications();
+
+function handleClick(msg){
+    alert("Bạn vừa click: " + msg);
+}
+
+function showPage(page, el){
+
+    // Ẩn tất cả page
+    document.querySelectorAll(".page").forEach(p=>{
+        p.style.display = "none";
+    });
+
+    // Hiện page cần
+    let target = document.getElementById(page);
+    if(target){
+        target.style.display = "block";
+    }
+
+    // Reset active tất cả tab (an toàn hơn)
+    document.querySelectorAll(".menu span").forEach(tab=>{
+        tab.classList.remove("active");
+    });
+
+    // Active tab đang click
+    if(el){
+        el.classList.add("active");
+    }
+}
+showPage('orders', document.querySelector('.topbar span'));
 </script>
 
 </body>
