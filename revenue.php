@@ -1,10 +1,21 @@
 <?php
 date_default_timezone_set("Asia/Ho_Chi_Minh");
+$page = basename($_SERVER['PHP_SELF']);
 
 $orders = [
-    ["id"=>"01","table"=>"Bàn 1","time"=>date("H:i"),"status"=>"Đang làm","paid"=>false,"date"=>date("Y-m-d"),"items"=>["Heineken x2","Coca x1"]],
-    ["id"=>"02","table"=>"Bàn 2","time"=>date("H:i", strtotime("-30 minutes")),"status"=>"Hoàn thành","paid"=>true,"date"=>date("Y-m-d"),"items"=>["Tiger x3"]],
-    ["id"=>"03","table"=>"Bàn 3","time"=>date("H:i", strtotime("-1 hour")),"status"=>"Đang làm","paid"=>false,"date"=>date("Y-m-d"),"items"=>["Pepsi x2"]],
+["id"=>"01","table"=>"Bàn 1","time"=>"11:44","date"=>date("Y-m-d"),
+"items"=>[
+["name"=>"Heineken","qty"=>2,"price"=>20000],
+["name"=>"Coca","qty"=>1,"price"=>15000]
+]],
+["id"=>"02","table"=>"Bàn 2","time"=>"11:14","date"=>date("Y-m-d"),
+"items"=>[
+["name"=>"Tiger","qty"=>3,"price"=>18000]
+]],
+["id"=>"03","table"=>"Bàn 3","time"=>"10:44","date"=>date("Y-m-d"),
+"items"=>[
+["name"=>"Pepsi","qty"=>2,"price"=>12000]
+]],
 ];
 ?>
 
@@ -13,246 +24,124 @@ $orders = [
 <head>
 <meta charset="UTF-8">
 <title>Restaurant Luxury</title>
-
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 <style>
+body{font-family:Segoe UI;background:#f5f1ec;margin:0}
 
-.page{
-    display:none;
-}
-
-/* ===== BODY ===== */
-body{
-    font-family:Segoe UI;
-    background:#f7f3ef;
-    margin:0;
-    padding:20px;
-}
-
-/* ===== TITLE ===== */
-h1{
-    text-align:center;
-    color:#3b2a24;
-}
-
-#clock{
-    text-align:center;
-    color:#7a5c3a;
-    margin-bottom:20px;
-}
-
-/* ===== BOX ===== */
-.box{
-    background:linear-gradient(135deg,#3b2a24,#5a3d2b);
-    border-radius:20px;
-    padding:20px;
-    margin-bottom:25px;
-    color:white;
-}
-
-.box h2{
-    color:#f4c542;
-}
-
-/* ===== FILTER ===== */
-.filter{
-    display:flex;
-    gap:10px;
-    align-items:center;
-    margin-bottom:15px;
-}
-
-.filter input,
-.filter select{
-    padding:8px 12px;
-    border-radius:20px;
-    border:none;
-    background:#f5e6d3;
-    color:#3b2a24;
-}
-
-/* ===== TABLE ===== */
-table{
-    width:100%;
-    border-collapse:collapse;
-    background:#fffaf5;
-    border-radius:15px;
-    overflow:hidden;
-}
-
-.box table{
-    color:#333;
-}
-
-th{
-    background:#f5e6d3;
-    color:#5a3d2b;
-    padding:12px;
-}
-
-td{
-    padding:12px;
-    text-align:center;
-    color:#333;
-}
-
-tr:hover{
-    background:#fdf2e3;
-}
-
-/* ===== STATUS ===== */
-.unpaid{
-    color:#d35400;
-    font-weight:bold;
-}
-
-.paid{
-    color:#27ae60;
-    font-weight:bold;
-}
-
-/* ===== BUTTON ===== */
-button{
-    padding:6px 14px;
-    border:none;
-    border-radius:20px;
-    cursor:pointer;
-}
-
-.pay{
-    background:#f4c542;
-    color:#3b2a24;
-}
-
-.update{
-    background:#5a3d2b;
-    color:white;
-}
-
-.print{
-    background:#c19a6b;
-    color:white;
-}
-
-button:hover{
-    opacity:0.85;
-}
-
-select{
-    padding:5px 10px;
-    border-radius:8px;
-}
-
-i{
-    margin-right:5px;
-}
-
-/* ===== TOPBAR ===== */
+/* GIỮ NGUYÊN STYLE */
 .topbar{
-    display:flex;
-    align-items:center;
-    justify-content:flex-start;
-    gap:25px;
-    background:#ffffff;
-    padding:10px 20px;
-    border-bottom:1px solid #ddd;
-    font-size:16px;
-    position:sticky;
-    top:0;
-    z-index:999;
+display:flex;justify-content:space-between;
+padding:10px 20px;background:#fff;border-bottom:1px solid #ccc;
+}
+.menu a{
+margin-right:25px;text-decoration:none;color:#666;font-weight:600;
+}
+.menu a.active{
+color:#f4b04f;border-bottom:3px solid #f4b04f;
 }
 
-.topbar span{
-    cursor:pointer;
-    color:#444;
+.header{
+display:flex;justify-content:center;align-items:center;
+position:relative;padding:15px;
+}
+.header h1{
+color:#5a3d2b;margin:0;font-size:28px;
+}
+.clock-box{
+position:absolute;right:20px;top:50%;
+transform:translateY(-50%);
+background:#fff;padding:8px 15px;border-radius:20px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
 }
 
-.topbar span:hover{
-    color:#f4c542;
+.box{
+margin:20px;
+background:linear-gradient(135deg,#4b2e23,#6b4226);
+border-radius:20px;padding:15px;color:white;
+}
+.box h2{color:#ffd27f}
+
+/* FILTER */
+.filter{
+display:flex;gap:10px;margin:10px 0;
+}
+.filter input,.filter select{
+padding:8px;border-radius:10px;border:none;
 }
 
-.topbar .active{
-    color:#f4c542;
-    font-weight:bold;
-    border-bottom:2px solid #f4c542;
+/* TABLE */
+table{
+width:100%;background:#fffaf5;border-radius:12px;
+overflow:hidden;
+}
+th{
+background:#f3e2c7;color:#5a3d2b;padding:10px;
+}
+td{
+padding:10px;text-align:center;color:#333;
 }
 
-.topbar .right{
-    margin-left:auto;
-}
+/* STATUS */
+.paid{color:#27ae60;font-weight:bold}
+.unpaid{color:#c0392b;font-weight:bold}
 
-.menu a {
-    margin-right: 20px;
-    text-decoration: none;
-    color: #333;
-    font-weight: 600;
-    transition: 0.2s;
+/* BUTTON */
+.action-group{
+display:flex;
+justify-content:center;
+gap:8px;
 }
-
-.menu a:hover {
-    color: orange;
+.btn{
+width:36px;height:36px;border:none;border-radius:10px;cursor:pointer;
 }
-
-.topbar-right {
-    color: #666;
-    font-size: 14px;
-}
-
-.menu a.active {
-    color: orange;
-    border-bottom: 2px solid orange;
-}
-
-.page{
-    display:none;
-}
-
+.btn.update{background:#5a3d2b;color:white}
+.btn.print{background:#c19a6b;color:white}
 </style>
 </head>
 
 <body>
+
 <!-- TOPBAR -->
 <div class="topbar">
-    <div class="menu">
-       <a href="tables.php">Tables</a>
-       <a href="Waiting line.php">Waiting line</a>
-       <a href="revenue.php" class="active">Revenue</a>
-       <a href="employees.php">Employees</a>
-    </div>
-
-    <div class="right">
-        <span id="topClock"></span> | Admin
-    </div>
+<div class="menu">
+<a href="tables.php" class="<?= $page=='tables.php'?'active':'' ?>">Tables</a>
+<a href="Waiting_line.php" class="<?= $page=='Waiting_line.php'?'active':'' ?>">Waiting Line</a>
+<a href="employees.php" class="<?= $page=='employees.php'?'active':'' ?>">Employees</a>
+<a href="revenue.php" class="<?= $page=='revenue.php'?'active':'' ?>">Revenue</a>
 </div>
-<div class="container"></div>
+</div>
 
-<div id="orders" class="page"></div>
-
+<!-- HEADER -->
+<div class="header">
 <h1><i class="fa-solid fa-utensils"></i> Restaurant Luxury</h1>
-<p id="clock"></p>
-
-<div class="box">
-    <h2><i class="fa-solid fa-bell"></i> Thông báo hệ thống</h2>
-    <div id="notifyBox"></div>
+<div class="clock-box">
+<i class="fa-solid fa-clock"></i> <span id="clock"></span> |
+<i class="fa-solid fa-user"></i> Admin
+</div>
 </div>
 
-<!-- ===== BẢNG 1 ===== -->
+<!-- 🔔 THÔNG BÁO (GIỮ NGUYÊN) -->
 <div class="box">
-<h2><i class="fa-solid fa-credit-card"></i> Quản lý thanh toán</h2>
+<h2><i class="fa-solid fa-bell"></i> Thông báo hệ thống</h2>
+<p id="doing">🔔 Đang làm món: 0</p>
+<p id="done">🔔 Đã hoàn thành món: 0</p>
+<p>🔔 Hệ thống sẵn sàng</p>
+</div>
 
+<!-- 💰 TABLE -->
+<div class="box">
+<h2><i class="fa-solid fa-wallet"></i> Quản lý thanh toán</h2>
+
+<!-- 🔥 FILTER THÊM -->
 <div class="filter">
-<input type="date" id="filterDate" value="<?= date('Y-m-d') ?>">
-
-<select id="filterStatus">
-<option value="unpaid">Chưa thanh toán</option>
-<option value="paid">Đã thanh toán</option>
+<input type="date" id="dateFilter" value="<?= date('Y-m-d') ?>">
+<select id="statusFilter">
 <option value="all">Tất cả</option>
+<option value="paid">Đã thanh toán</option>
+<option value="unpaid">Chưa thanh toán</option>
 </select>
-
-<button onclick="filterOrders()">
-<i class="fa-solid fa-filter"></i> Lọc
-</button>
+<button onclick="filterTable()">Lọc</button>
 </div>
 
 <table id="orderTable">
@@ -261,207 +150,140 @@ i{
 <th>Bàn</th>
 <th>Thời gian</th>
 <th>Trạng thái</th>
-<th>Thanh toán</th>
+<th>Tổng tiền</th>
 <th>Hành động</th>
 </tr>
 
 <?php foreach($orders as $o): ?>
-<tr data-date="<?= $o['date'] ?>" data-paid="<?= $o['paid']?'paid':'unpaid' ?>">
-
+<tr data-id="<?= $o['id'] ?>" data-paid="unpaid" data-date="<?= $o['date'] ?>">
 <td><?= $o['id'] ?></td>
 <td><?= $o['table'] ?></td>
 <td><?= $o['time'] ?></td>
-<td><?= $o['status'] ?></td>
 
-<td class="<?= $o['paid']?'paid':'unpaid' ?>">
-<?= $o['paid']
-? "<i class='fa-solid fa-circle-check'></i> Đã thanh toán"
-: "<i class='fa-solid fa-circle-xmark'></i> Chưa thanh toán" ?>
-</td>
+<td class="status unpaid">❌ Chưa thanh toán</td>
 
-<td>
-<?php if(!$o['paid']): ?>
-<button class="pay" onclick="payOrder(this)">
-<i class="fa-solid fa-money-bill-wave"></i> Thanh toán
+<td class="total">0 đ</td>
+
+<td class="action-group">
+<button class="btn update" onclick="updateOrder('<?= $o['id'] ?>')">
+<i class="fa-solid fa-pen"></i>
 </button>
-<?php else: ?>✔<?php endif; ?>
-</td>
 
+<button class="btn print" onclick="printBill('<?= $o['id'] ?>')">
+<i class="fa-solid fa-print"></i>
+</button>
+</td>
 </tr>
 <?php endforeach; ?>
 </table>
 </div>
 
-<!-- ===== BẢNG 2 ===== -->
+<!-- DETAIL -->
 <div class="box">
 <h2><i class="fa-solid fa-clipboard-list"></i> Chi tiết đơn hàng</h2>
 
-<table>
+<table id="detailTable">
 <tr>
 <th>ID</th>
-<th>Bàn</th>
 <th>Món</th>
+<th>SL</th>
+<th>Giá</th>
 <th>Trạng thái</th>
-<th>Hành động</th>
 </tr>
 
-<?php foreach($orders as $o): ?>
-<tr>
+<?php foreach($orders as $o):
+foreach($o['items'] as $it): ?>
+<tr data-id="<?= $o['id'] ?>">
 <td><?= $o['id'] ?></td>
-<td><?= $o['table'] ?></td>
-
-<td>
-<?php foreach($o['items'] as $item){
-    echo $item."<br>";
-} ?>
+<td><?= $it['name'] ?></td>
+<td class="qty"><?= $it['qty'] ?></td>
+<td class="price" data-price="<?= $it['price'] ?>">
+<?= number_format($it['price']) ?> đ
 </td>
-
 <td>
-<select>
-<option <?= $o['status']=="Đang làm"?"selected":"" ?>>Đang làm</option>
-<option <?= $o['status']=="Hoàn thành"?"selected":"" ?>>Hoàn thành</option>
+<select onchange="recalc('<?= $o['id'] ?>'); updateNotify();">
+<option>Đang làm</option>
+<option>Hoàn thành</option>
 <option>Hủy</option>
 </select>
 </td>
-
-<td>
-<button class="update" onclick="updateStatus(this)">
-<i class="fa-solid fa-pen"></i> Cập nhật
-</button>
-
-<button class="print" onclick="printBill()">
-<i class="fa-solid fa-print"></i> In hóa đơn
-</button>
-</td>
 </tr>
-<?php endforeach; ?>
+<?php endforeach; endforeach; ?>
 </table>
-</div>
-</div>
-
-<div id="revenue" class="page" style="display:none;">
-    <h1>📊 Revenue</h1>
-</div>
-
-<div id="staff" class="page" style="display:none;">
-<h1>👨‍🍳 Employees</h1>
-</div>
-
-<div id="dashboard" class="page" style="display:none;">
-    <h1>🏠 Dashboard</h1>
 </div>
 
 <script>
-
-/* CLOCK */
 setInterval(()=>{
-    let now=new Date();
-    document.getElementById("clock").innerHTML=
-    "<i class='fa-solid fa-clock'></i> "+now.toLocaleString();
+document.getElementById("clock").innerText=new Date().toLocaleTimeString();
 },1000);
 
-/* THANH TOÁN */
-function payOrder(btn){
-    let row=btn.closest("tr");
-    let status=row.children[4];
+/* NOTIFY */
+function updateNotify(){
+let doing=0,done=0;
+document.querySelectorAll("#detailTable select").forEach(s=>{
+if(s.value==="Đang làm") doing++;
+if(s.value==="Hoàn thành") done++;
+});
+document.getElementById("doing").innerText="🔔 Đang làm món: "+doing;
+document.getElementById("done").innerText="🔔 Đã hoàn thành món: "+done;
+}
+updateNotify();
 
-    status.innerHTML="<i class='fa-solid fa-circle-check'></i> Đã thanh toán";
-    status.className="paid";
+/* LOGIC */
+function recalc(id){
+let total=0;
+document.querySelectorAll(`#detailTable tr[data-id='${id}']`).forEach(r=>{
+if(r.querySelector("select").value==="Hoàn thành"){
+total+=parseInt(r.querySelector(".qty").innerText)*
+parseInt(r.querySelector(".price").dataset.price);
+}
+});
+document.querySelector(`#orderTable tr[data-id='${id}'] .total`)
+.innerText=total.toLocaleString()+" đ";
+}
 
-    row.dataset.paid="paid";
-    row.dataset.date=new Date().toISOString().split("T")[0];
+/* STATUS */
+function updateOrder(id){
+let allDone=true;
+document.querySelectorAll(`#detailTable tr[data-id='${id}']`).forEach(r=>{
+if(r.querySelector("select").value!=="Hoàn thành") allDone=false;
+});
 
-    document.getElementById("filterStatus").value="paid";
+let row=document.querySelector(`#orderTable tr[data-id='${id}']`);
+let cell=row.querySelector(".status");
 
-    filterOrders();
-    btn.remove();
+if(allDone){
+cell.className="status paid";
+cell.innerHTML="✔ Đã thanh toán";
+row.dataset.paid="paid";
+}else{
+cell.className="status unpaid";
+cell.innerHTML="❌ Chưa thanh toán";
+row.dataset.paid="unpaid";
+}
 }
 
 /* FILTER */
-function filterOrders(){
-    let date=document.getElementById("filterDate").value;
-    let status=document.getElementById("filterStatus").value;
+function filterTable(){
+let date=document.getElementById("dateFilter").value;
+let status=document.getElementById("statusFilter").value;
 
-    document.querySelectorAll("#orderTable tr").forEach((row,i)=>{
-        if(i===0)return;
+document.querySelectorAll("#orderTable tr").forEach((r,i)=>{
+if(i===0) return;
 
-        let show=true;
+let show=true;
 
-        if(date && row.dataset.date!==date) show=false;
-        if(status==="paid" && row.dataset.paid!=="paid") show=false;
-        if(status==="unpaid" && row.dataset.paid!=="unpaid") show=false;
+if(date && r.dataset.date!==date) show=false;
+if(status==="paid" && r.dataset.paid!=="paid") show=false;
+if(status==="unpaid" && r.dataset.paid!=="unpaid") show=false;
 
-        row.style.display=show?"":"none";
-    });
-}
-
-/* UPDATE */
-function updateStatus(btn){
-    alert("✔ Đã cập nhật");
-}
-
-/* PRINT */
-function printBill(){
-    alert("🧾 In hóa đơn thành công");
-}
-
-/* AJAX */
-function loadNotifications(){
-
-    fetch("notification.php") // đường dẫn tới file PHP
-    .then(response => response.json())
-    .then(data => {
-
-        let html = "";
-
-        data.forEach(n => {
-    html += `
-    <div onclick="handleClick(\`${n.message}\`)"
-         style="padding:10px;border-bottom:1px solid #ddd;cursor:pointer;">
-        🔔 ${n.message}
-        <b style="color:#f4c542;">(${n.status})</b>
-    </div>
-`;
+r.style.display=show?"":"none";
 });
-
-        document.getElementById("notifyBox").innerHTML = html;
-    });
 }
 
-// 🔥 chạy mỗi 3 giây
-setInterval(loadNotifications, 3000);
-
-// chạy ngay khi mở trang
-loadNotifications();
-
-function handleClick(msg){
-    alert("Bạn vừa click: " + msg);
+function printBill(id){
+alert("🧾 In hóa đơn bàn "+id);
 }
-
-function showPage(page, el){
-
-    // Ẩn tất cả page
-    document.querySelectorAll(".page").forEach(p=>{
-        p.style.display = "none";
-    });
-
-    // Hiện page cần
-    let target = document.getElementById(page);
-    if(target){
-        target.style.display = "block";
-    }
-
-    // Reset active tất cả tab (an toàn hơn)
-    document.querySelectorAll(".menu span").forEach(tab=>{
-        tab.classList.remove("active");
-    });
-
-    // Active tab đang click
-    if(el){
-        el.classList.add("active");
-    }
-}
-showPage('orders', document.querySelector('.topbar span'));
 </script>
 
 </body>

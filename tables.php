@@ -1,5 +1,8 @@
 <?php
 $tables = range(1,10);
+
+date_default_timezone_set("Asia/Ho_Chi_Minh");
+$tables = range(1,10);
 ?>
 
 <!DOCTYPE html>
@@ -25,6 +28,10 @@ body{
     border-bottom:1px solid #ddd;
 }
 
+.clock{
+    margin-left: auto; /* 👈 THÊM DÒNG NÀY */
+}
+
 .logo{
     background:#2c1f1a;
     color:#ffb366;
@@ -42,6 +49,18 @@ body{
 .menu a.active{
     color:#ff9900;
     border-bottom:2px solid #ff9900;
+}
+
+/* ===== TIME ===== */
+.clock{
+    background:#f5e6d3;
+    padding:8px 15px;
+    border-radius:20px;
+    color:#5a3d2b;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    gap:8px;
 }
 
 /* FLOOR */
@@ -72,12 +91,30 @@ body{
     border-radius:12px;
     padding:15px;
     cursor:pointer;
+    transition:0.2s;
+}
+.card:hover{
+    transform:scale(1.03);
 }
 
 /* CÓ KHÁCH */
-.has-data{
-    background:#fff5e6;
-    border-left:6px solid orange;
+.has-data {
+    background: #fff5e6;
+    border-left: 6px solid orange;
+}
+
+/* 🔴 đang nấu */
+.processing {
+    /* background: #ffe5e5 !important;
+    border-left: 6px solid red; */
+    background: #e6ffe6 !important;
+    border-left: 6px solid green;
+}
+
+/* 🟢 hoàn thành(cái này chưa liên quan) */
+.done {
+    background: #e6ffe6 !important;
+    border-left: 6px solid green;
 }
 
 /* BOTTOM */
@@ -139,6 +176,11 @@ body{
         <a href="employees.php">Employees</a>
         <a href="revenue.php">Revenue</a>
     </div>
+
+    <!-- CLOCK -->
+    <div class="clock" id="clock">
+        <i class="fa-solid fa-clock"></i>
+    </div>
 </div>
 
 <!-- FLOOR -->
@@ -177,6 +219,25 @@ body{
 </div>
 
 <script>
+/* ===== CLOCK ===== */
+    function updateClock(){
+    let now = new Date();
+
+    let day = now.getDate().toString().padStart(2,'0');
+    let month = (now.getMonth()+1).toString().padStart(2,'0');
+    let year = now.getFullYear();
+
+    let hours = now.getHours().toString().padStart(2,'0');
+    let minutes = now.getMinutes().toString().padStart(2,'0');
+    let seconds = now.getSeconds().toString().padStart(2,'0');
+
+    document.getElementById("clock").innerHTML =
+        `<i class="fa-solid fa-clock"></i> ${day}/${month}/${year}, ${hours}:${minutes}:${seconds}`;
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
 let currentTable = null;
 
 function openModal(id){
@@ -282,7 +343,7 @@ function loadTableStatus() {
             }
 
             if (status === 2) {
-                table.classList.add("processing"); // xanh dương
+                table.classList.add("processing"); // xanh cây
             }
         }
     })

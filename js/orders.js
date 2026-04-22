@@ -131,3 +131,25 @@ function showToast(message) {
         toast.classList.remove("show");
     }, 2500);
 }
+
+function checkout() {
+
+    if (!confirm("Xác nhận thanh toán?")) return;
+
+    fetch('', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `action=checkout`
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.status === 'success') {
+
+            alert("Thanh toán thành công!");
+
+            // reload lại bàn
+            window.location.href = "tables.php";
+        }
+    });
+}

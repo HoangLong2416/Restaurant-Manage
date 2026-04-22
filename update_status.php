@@ -40,8 +40,8 @@ $tableId = intval($row['idBan']);
 $tableStatus = 0;
 
 if ($status == 0) $tableStatus = 1; // waiting → có khách (vàng)
-if ($status == 1) $tableStatus = 2; // processing → xanh dương
-if ($status == 2) $tableStatus = 2; // done → vẫn xanh dương
+if ($status == 1) $tableStatus = 2; // processing → xanh cây
+if ($status == 2) $tableStatus = 2; // done → vẫn xanh cây
 
 // ====== UPDATE BÀN ======
 $result2 = mysqli_query($conn, "

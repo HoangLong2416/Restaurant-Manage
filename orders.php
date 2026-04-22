@@ -184,7 +184,7 @@ class="<?= ($category == $loai['id']) ? 'active' : '' ?>">
     <h3><?= $row['TenMonAn'] ?></h3>
 
     <p class="price">
-        <?= number_format($row['DonGia']) ?> đ
+        <?= number_format($row['DonGia']) ?> 
     </p>
 
     <div class="qty-row">
