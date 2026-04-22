@@ -1267,13 +1267,13 @@ flex: 1;
 }
 
 .processing {
-    background: #cce5ff;
-    color: #004085;
+    background: #3498db !important;
+    color: white;
 }
 
 .done {
-    background: #d4edda;
-    color: #155724;
+    background: #2ecc71 !important;
+    color: white;
 }
 
 /* BUTTON */
@@ -1430,3 +1430,22 @@ flex: 1;
     background:#ffcc80 !important;
     border-left:6px solid orange !important;
 }
+
+/* ĐANG NẤU (hiển thị bên tables) */
+.processing {
+    background: #3498db !important;
+    border-left: 6px solid #ff9800;
+}
+
+/* HOÀN THÀNH (hiển thị bên tables) */
+.done {
+    background: #e6ffed;
+    border-left: 6px solid #28a745;
+    animation: glow 1s infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 5px rgba(40,167,69,0.3); }
+    to { box-shadow: 0 0 15px rgba(40,167,69,0.6); }
+}
+

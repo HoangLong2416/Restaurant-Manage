@@ -51,6 +51,8 @@ function loadOrders() {
     .then(res => res.json())
     .then(data => {
 
+        console.log("DATA:", data);
+
         const container = document.getElementById('orders');
 
         if (!data || data.length === 0) {
@@ -103,7 +105,7 @@ function loadOrders() {
             if (status === 0) {
                 html += `
                     <button class="btn btn-start"
-                        onclick="updateStatus(${order.id}, 1)">
+                        onclick="updateStatus(${order.id}, 1, this)">
                         BẮT ĐẦU NẤU
                     </button>
                 `;
@@ -112,7 +114,7 @@ function loadOrders() {
             else if (status === 1) {
                 html += `
                     <button class="btn btn-done"
-                        onclick="updateStatus(${order.id}, 2)">
+                        onclick="updateStatus(${order.id}, 2, this)">
                         HOÀN THÀNH
                     </button>
                 `;
@@ -132,7 +134,8 @@ function loadOrders() {
 
 
 // ================= UPDATE STATUS =================
-function updateStatus(id, status) {
+function updateStatus(id, status, btn) {
+    console.log("CLICK:", id, status);
 
     let msg = '';
     if (status === 1) msg = "Bắt đầu nấu đơn này?";
@@ -140,11 +143,19 @@ function updateStatus(id, status) {
 
     if (!confirm(msg)) return;
 
+    if (btn) btn.disabled = true;
+
     fetch('update_status.php', {
         method: 'POST',
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
         body: `id=${id}&status=${status}`
     })
-    .then(() => loadOrders())
-    .catch(err => console.error("❌ Lỗi update:", err));
+    .then(res => res.text())
+    .then(data => {
+        console.log("SERVER:", data);
+        loadOrders();
+    });
 }
+
+// 👇 QUAN TRỌNG
+window.updateStatus = updateStatus;

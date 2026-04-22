@@ -196,15 +196,27 @@ function openModal(id){
 }
 
 function saveInfo(){
+
     let name = document.getElementById("customerName").value;
     let people = document.getElementById("people").value;
     let note = document.getElementById("note").value;
 
+    // lưu DB
+    fetch('update_table.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `id=${currentTable}&status=1`
+    });
+
+    // (giữ localStorage nếu bạn muốn)
     localStorage.setItem("name_"+currentTable, name);
     localStorage.setItem("people_"+currentTable, people);
     localStorage.setItem("note_"+currentTable, note);
 
-    updateTables();
+    // cập nhật UI
+    loadTableStatus();
+
+    document.getElementById("modal").style.display="none";
 }
 
 /* UPDATE UI */
@@ -227,8 +239,10 @@ function updateTables(){
 }
 
 /* LOAD */
-window.onload = updateTables;
-
+window.onload = function() {
+    updateTables();      // hiển thị text (localStorage)
+    loadTableStatus();   // hiển thị màu từ DB
+};
 /* CLOSE MODAL */
 window.onclick = function(e){
     if(e.target.id==="modal"){
@@ -238,6 +252,48 @@ window.onclick = function(e){
 function goMenu(){
     window.location.href = "orders.php?table=" + currentTable;
 }
+
+// ================= LOAD TABLE STATUS =================
+function loadTableStatus() {
+
+    fetch('get_tables_status.php')
+    .then(res => res.json())
+    .then(data => {
+
+        console.log("TABLE DATA:", data); // debug
+
+        for (let i = 1; i <= 10; i++) {
+
+            let table = document.getElementById("table-" + i);
+            if (!table) continue;
+
+            // reset
+            table.className = "card";
+
+            // FIX: tránh undefined gây mất màu
+            let status = data[i] !== undefined ? Number(data[i]) : 0;
+
+            // 0: trống
+            // 1: có khách
+            // 2: đang làm
+
+            if (status === 1) {
+                table.classList.add("has-data"); // vàng
+            }
+
+            if (status === 2) {
+                table.classList.add("processing"); // xanh dương
+            }
+        }
+    })
+    .catch(err => console.error("Lỗi load table:", err));
+}
+
+// chạy lần đầu
+loadTableStatus();
+
+// chạy mỗi 2 giây
+setInterval(loadTableStatus, 2000);
 </script>
 
 </body>
