@@ -1,51 +1,116 @@
 <?php
+
 require_once 'config/connect.php';
 
 header('Content-Type: application/json');
 
 // =======================
-// LẤY DANH SÁCH ĐƠN
+// GET FILTER
 // =======================
-$sql = "SELECT * FROM donhang ORDER BY id ASC";
+
+$date =
+isset($_GET['date'])
+? $_GET['date']
+: '';
+
+$status =
+isset($_GET['status'])
+? $_GET['status']
+: 'all';
+
+// =======================
+// SQL
+// =======================
+
+$sql = "
+SELECT *
+FROM donhang
+WHERE 1
+";
+
+// lọc ngày
+if($date != ''){
+
+    $sql .= "
+    AND DATE(NgayGio) = '$date'
+    ";
+}
+
+// lọc trạng thái
+if($status != 'all'){
+
+    $sql .= "
+    AND TrangThai = $status
+    ";
+}
+
+$sql .= "
+ORDER BY id DESC
+";
+
+// =======================
+// QUERY
+// =======================
+
 $result = $conn->query($sql);
 
 $orders = [];
 
-while ($row = $result->fetch_assoc()) {
+while($row = $result->fetch_assoc()){
 
     $order_id = (int)$row['id'];
 
     // =======================
-    // LẤY CHI TIẾT MÓN
+    // ITEMS
     // =======================
+
     $sql_items = "
-        SELECT TenMonAn, SoLuong 
-        FROM chitietdonhang 
+        SELECT TenMonAn, SoLuong
+        FROM chitietdonhang
         WHERE idDonHang = $order_id
     ";
 
-    $items_result = $conn->query($sql_items);
+    $items_result =
+    $conn->query($sql_items);
 
     $items = [];
 
-    while ($item = $items_result->fetch_assoc()) {
+    while($item =
+    $items_result->fetch_assoc()){
+
         $items[] = $item;
     }
 
     // =======================
-    // GẮN ITEMS VÀO ORDER
+    // FORMAT
     // =======================
+
     $row['items'] = $items;
 
-    // ép kiểu cho chắc chắn (tránh bug JS)
-    $row['TrangThai'] = (int)$row['TrangThai'];
-    $row['id'] = (int)$row['id'];
-    $row['idBan'] = (int)$row['idBan'];
+    $row['TrangThai'] =
+    (int)$row['TrangThai'];
+
+    $row['id'] =
+    (int)$row['id'];
+
+    $row['idBan'] =
+    (int)$row['idBan'];
+
+    // giờ gửi món
+    $row['GioGui'] = date(
+        'H:i',
+        strtotime($row['NgayGio'])
+    );
 
     $orders[] = $row;
 }
 
 // =======================
-// OUTPUT JSON
+// JSON
 // =======================
-echo json_encode($orders, JSON_UNESCAPED_UNICODE);
+
+echo json_encode(
+    $orders,
+    JSON_UNESCAPED_UNICODE
+);
+?>

@@ -20,6 +20,118 @@ body {
     font-weight: bold;
 }
 
+/* ================= TOOLBAR FILTER ================= */
+
+.toolbar-filter{
+
+    display:flex;
+    align-items:center;
+
+    gap:18px;
+
+    padding:22px;
+
+    background:#fff;
+
+    border-radius:22px;
+
+    margin:20px auto;
+
+    width:fit-content;
+
+    max-width:95%;
+
+    box-shadow:
+    0 4px 14px rgba(0,0,0,0.06);
+
+    border:1px solid #eee;
+}
+
+/* ================= INPUT + SELECT ================= */
+
+.toolbar-filter input,
+.toolbar-filter select{
+
+    height:54px;
+
+    padding:0 18px;
+
+    border:none;
+
+    border-radius:18px;
+
+    background:#fff;
+
+    font-size:17px;
+    font-weight:600;
+
+    color:#222;
+
+    min-width:220px;
+
+    outline:none;
+
+    box-shadow:
+    0 3px 10px rgba(0,0,0,0.08);
+}
+
+/* ================= BUTTON ================= */
+
+.toolbar-filter button{
+
+    height:54px;
+
+    padding:0 26px;
+
+    border:none;
+
+    border-radius:16px;
+
+    background:
+    linear-gradient(
+    135deg,
+    #f7c15d,
+    #f0a932
+    );
+
+    color:#fff;
+
+    font-size:18px;
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:0.25s;
+
+    box-shadow:
+    0 4px 10px rgba(240,169,50,0.25);
+}
+
+.toolbar-filter button:hover{
+
+    transform:translateY(-2px);
+
+    opacity:0.95;
+}
+
+/* ================= MOBILE ================= */
+
+@media(max-width:768px){
+
+    .toolbar-filter{
+
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .toolbar-filter input,
+    .toolbar-filter select,
+    .toolbar-filter button{
+
+        width:100%;
+    }
+}
+
 /* ===== TOPBAR ===== */
 .topbar {
     background: #fff;
@@ -125,6 +237,32 @@ body {
 .card:hover {
     transform: translateY(-5px);
 }
+/* ===== CARD cho hàng chờ ===== */
+.card-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:10px;
+}
+
+.order-time{
+
+    background:#f5f5f5;
+
+    color:#666;
+
+    font-size:13px;
+
+    font-weight:700;
+
+    padding:6px 12px;
+
+    border-radius:999px;
+}
 
 /* ===== STATUS ===== */
 .card.waiting {
@@ -210,3 +348,4 @@ body {
         grid-template-columns: 1fr;
     }
 }
+

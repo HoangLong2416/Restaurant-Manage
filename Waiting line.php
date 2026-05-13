@@ -43,6 +43,43 @@ require_once 'config/connect.php';
     </div>
 </div>
 
+<div class="toolbar-filter">
+
+    <!-- DATE -->
+    <input
+    type="date"
+    id="dateFilter">
+
+    <!-- STATUS -->
+    <select
+    id="statusFilter"
+    onchange="loadOrders()">
+
+        <option value="all">
+            All
+        </option>
+
+        <option value="0">
+            Waiting
+        </option>
+
+        <option value="1">
+            Processing
+        </option>
+
+        <option value="2">
+            Done
+        </option>
+
+    </select>
+
+    <!-- BUTTON -->
+    <button onclick="loadOrders()">
+        Lọc
+    </button>
+
+</div>
+
 <div class="container" id="orders">
     <p style="text-align:center; padding:20px;">
         Đang tải đơn...

@@ -76,7 +76,32 @@ body{
     background:#ff9900;
     color:white;
 }
+/* ===== LAYOUT ===== */
+.layout{
+    display:flex;
+    gap:20px;
+    padding:0 20px;
+}
 
+.left-side{
+    flex:2;
+}
+
+.right-side{
+    flex:1;
+    background:#ffe0c7;
+    border:2px solid #2e8b57;
+    border-radius:12px;
+    padding:20px;
+    min-height:500px;
+}
+
+.order-item{
+    background:white;
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:10px;
+}
 /* GRID */
 .tables{
     padding:0 20px;
@@ -188,6 +213,10 @@ body{
     <button>1st Floor</button>
 </div>
 
+<div class="layout">
+
+<div class="left-side">
+
 <!-- TABLES -->
 <div class="tables">
 <?php foreach($tables as $id): ?>
@@ -196,6 +225,22 @@ body{
     <p id="note-<?= $id ?>"></p>
 </div>
 <?php endforeach; ?>
+</div>
+</div>
+
+<!-- RIGHT -->
+<div class="right-side">
+
+    <h2 id="order-title">
+        Đơn hàng của bàn đang chọn
+    </h2>
+
+    <div id="order-list">
+        <p>Chọn bàn để xem món</p>
+    </div>
+
+</div>
+
 </div>
 
 <!-- BOTTOM -->
@@ -254,6 +299,7 @@ function openModal(id){
 
     document.getElementById("note").value =
         localStorage.getItem("note_"+id) || "";
+        showOrders(id);
 }
 
 function saveInfo(){
@@ -355,6 +401,95 @@ loadTableStatus();
 
 // chạy mỗi 2 giây
 setInterval(loadTableStatus, 2000);
+function showOrders(tableId){
+
+    document.getElementById("order-title").innerText =
+        "Đơn hàng của Bàn " + tableId;
+
+    // Lấy từ API database thay vì localStorage
+    fetch('get_orders.php')
+    .then(res => res.json())
+    .then(allOrders => {
+        
+        // Filter chỉ lấy order của bàn này
+        let tableOrders = allOrders.filter(order => order.idBan == tableId);
+        
+        console.log("showOrders(" + tableId + "):", tableOrders); // DEBUG
+
+        let html = "";
+
+        if(tableOrders.length === 0){
+            html = "<p>Chưa có món</p>";
+        } else {
+            tableOrders.forEach(order => {
+                html += "<h4>Đơn #" + order.id + "</h4>";
+                
+                order.items.forEach(item => {
+                    html += `
+                        <div class="order-item">
+                            ${item.TenMonAn} x${item.SoLuong}
+                        </div>
+                    `;
+                });
+            });
+
+            // Thêm nút "Thanh toán" nếu có order
+            html += `
+                <hr>
+                <button onclick="finishTable(${tableId})" style="
+                    width: 100%;
+                    padding: 10px;
+                    background: #ff6b6b;
+                    color: white;
+                    border: none;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    font-weight: bold;
+                ">💳 Thanh toán & Hoàn thành</button>
+            `;
+        }
+
+        document.getElementById("order-list").innerHTML = html;
+    })
+    .catch(err => console.error("Lỗi lấy order:", err));
+}
+
+// =======================
+// XÓA ORDER VÀ RESET BÀN
+// =======================
+function finishTable(tableId) {
+
+    if (!confirm("Xác nhận thanh toán và hoàn thành bàn " + tableId + "?")) {
+        return;
+    }
+
+    fetch('finish_table.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `table_id=${tableId}`
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.status === 'success') {
+            alert("✅ Đã thanh toán! Bàn đã được reset.");
+
+            // Reset localStorage của bàn
+            localStorage.removeItem("name_" + tableId);
+            localStorage.removeItem("people_" + tableId);
+            localStorage.removeItem("note_" + tableId);
+
+            // Refresh UI
+            updateTables();
+            loadTableStatus();
+
+            // Xóa dữ liệu trên right-side
+            document.getElementById("order-list").innerHTML = "<p>Chọn bàn để xem món</p>";
+            document.getElementById("order-title").innerText = "Đơn hàng của bàn đang chọn";
+        }
+    })
+    .catch(err => console.error("Lỗi hoàn thành bàn:", err));
+}
 </script>
 
 </body>
