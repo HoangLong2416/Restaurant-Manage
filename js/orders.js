@@ -18,7 +18,7 @@ function addToCart(id, name, price, btn) {
     .then(data => {
         window.currentCart = data.cart;
         renderCart(data.cart);
-        showToast("🛒 Đã thêm món!");
+        showToast("Đã thêm món!");
     });
 }
 
@@ -34,7 +34,7 @@ function removeItem(index) {
     .then(data => {
         window.currentCart = data.cart;
         renderCart(data.cart);
-        showToast("❌ Đã xóa món!");
+        showToast("Đã xóa món!");
     });
 }
 
@@ -43,10 +43,10 @@ function sendOrder() {
 
     const btn = document.getElementById("orderBtn");
 
-    // ❌ chưa có món
+    // chưa có món
     if (!window.currentCart || window.currentCart.length === 0) {
 
-        showToast("⚠️ Giỏ hàng chưa có món!");
+        showToast("Giỏ hàng chưa có món!");
 
         if (btn) {
             btn.classList.add("shake");
@@ -56,12 +56,7 @@ function sendOrder() {
         return;
     }
 
-    // 🔥 xác nhận gửi
-    const confirmSend = confirm("Bạn có chắc muốn gửi món xuống bếp không?");
-
-    if (!confirmSend) return;
-
-    // ✅ gửi request
+    // gửi request
     fetch(`orders.php?table=${TABLE_ID}`, {
         method: 'POST',
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
@@ -71,14 +66,24 @@ function sendOrder() {
     .then(data => {
 
         if (data.status === 'empty') {
-            showToast("⚠️ Giỏ hàng trống!");
+
+            showToast("Giỏ hàng trống!");
+
             return;
         }
 
-        showToast("✅ Đã gửi món xuống bếp!");
+        showToast("Đã gửi món xuống bếp!");
 
         setTimeout(() => {
-            window.location.href = "tables.php?success=1";
+
+            sessionStorage.setItem(
+                "orderSuccess",
+                "1"
+            );
+
+            window.location.href =
+            "tables.php";
+
         }, 800);
     });
 }
@@ -86,7 +91,7 @@ function sendOrder() {
 // ================= RENDER =================
 function renderCart(cart) {
 
-    let html = '<h3>🛒 Giỏ hàng</h3>';
+    let html = '<h3>Giỏ hàng</h3>';
     let total = 0;
 
     cart.forEach((item, index) => {

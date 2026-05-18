@@ -87,7 +87,7 @@ function loadOrders() {
 
     // 🔥 build URL
     const url =
-    `get_orders.php?date=${date}&status=${statusFilter}`;
+    `get_phieubep.php?date=${date}&status=${statusFilter}`;
 
     console.log(url);
 
@@ -132,13 +132,10 @@ function loadOrders() {
             // CARD CLASS
             let cardClass = '';
 
-            if (status === 0)
-            cardClass = 'waiting';
-
-            if (status === 1)
+            if (status == 0)
             cardClass = 'processing';
 
-            if (status === 2)
+            else if (status == 1)
             cardClass = 'done';
 
             html += `
@@ -147,7 +144,7 @@ function loadOrders() {
     <div class="card-header">
 
         <h3>
-            🧾 Đơn #${order.id}
+            🧾 Đơn #${order.idDonHang}
             - Bàn ${order.idBan}
         </h3>
 
@@ -162,70 +159,40 @@ function loadOrders() {
     <div class="item-list">
 `;
 
-            // ITEMS
-            if (
-                order.items &&
-                order.items.length > 0
-            ) {
+            html += `
 
-                order.items.forEach(item => {
+<div class="item-list">
 
-                    html += `
-                        <div class="item">
-                            ${item.TenMonAn}
-                            x${item.SoLuong}
-                        </div>
-                    `;
-                });
+<pre class="ticket-text">
+${order.NoiDung}
+</pre>
 
-            } else {
+</div>
 
-                html += `
-                <p style="color:red">
-                    ⚠ Không có món
-                </p>`;
-            }
+`;
 
             html += `</div>`;
 
             // BUTTON
-            if (status === 0) {
 
-                html += `
-                    <button
-                    class="btn btn-start"
+if(status === 0){
 
-                    onclick="
-                    updateStatus(
-                    ${order.id},
-                    1,
-                    this
-                    )">
+    html += `
 
-                    BẮT ĐẦU NẤU
+    <button
+    class="btn btn-done"
 
-                    </button>
-                `;
-            }
+    data-table="${order.idBan}"
 
-            else if (status === 1) {
+    data-order="${order.idDonHang}"
 
-                html += `
-                    <button
-                    class="btn btn-done"
+    onclick="updateStatus(${order.id},1,this)">
 
-                    onclick="
-                    updateStatus(
-                    ${order.id},
-                    2,
-                    this
-                    )">
+    HOÀN THÀNH
 
-                    HOÀN THÀNH
-
-                    </button>
-                `;
-            }
+    </button>
+    `;
+}
 
             html += `</div>`;
         });
@@ -253,11 +220,13 @@ function loadOrders() {
 function updateStatus(id, status, btn) {
     console.log("CLICK:", id, status);
 
-    let msg = '';
-    if (status === 1) msg = "Bắt đầu nấu đơn này?";
-    if (status === 2) msg = "Hoàn thành đơn này?";
+    // loading UI
+    if(btn){
 
-    if (!confirm(msg)) return;
+    btn.disabled = true;
+
+    btn.innerText = "ĐANG XỬ LÝ...";
+}
 
     if (btn) btn.disabled = true;
 
@@ -268,9 +237,35 @@ function updateStatus(id, status, btn) {
     })
     .then(res => res.text())
     .then(data => {
-        console.log("SERVER:", data);
+
+    console.log("SERVER:", data);
+
+    // báo cho tables
+    localStorage.setItem(
+
+    "doneToast",
+
+    `Đơn #${btn.dataset.order} - Bàn ${btn.dataset.table} đã xong món!`
+);
+
+    // localhost says
+    alert("Món đã hoàn thành!");
+
+    // hiệu ứng hoàn thành
+    if(status === 1 && btn){
+
+        btn.innerText = "ĐÃ XONG";
+
+        btn.style.background =
+        "#16a34a";
+    }
+
+    setTimeout(()=>{
+
         loadOrders();
-    });
+
+    },500);
+});
 }
 
 // 👇 QUAN TRỌNG

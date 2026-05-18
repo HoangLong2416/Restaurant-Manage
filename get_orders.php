@@ -21,11 +21,11 @@ isset($_GET['status'])
 // =======================
 // SQL
 // =======================
-
+// 1 = đã thanh toán
 $sql = "
 SELECT *
 FROM donhang
-WHERE 1
+WHERE DaThanhToan = 0
 ";
 
 // lọc ngày
@@ -45,7 +45,7 @@ if($status != 'all'){
 }
 
 $sql .= "
-ORDER BY id DESC
+ORDER BY id ASC
 ";
 
 // =======================

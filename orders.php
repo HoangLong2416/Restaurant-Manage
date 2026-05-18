@@ -2,22 +2,35 @@
 session_start();
 require_once 'config/connect.php';
 
-// =======================
+// AUTO CREATE COLUMN
+$checkColumn = $conn->query("
+
+    SHOW COLUMNS
+    FROM donhang
+    LIKE 'DaThanhToan'
+");
+
+if($checkColumn->num_rows === 0){
+
+    $conn->query("
+
+        ALTER TABLE donhang
+
+        ADD COLUMN DaThanhToan
+        TINYINT(1) DEFAULT 0
+    ");
+}
+
 // INIT CART
-// =======================
 if (!isset($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
-// =======================
 // PARAM
-// =======================
 $table = $_GET['table'] ?? 1;
 $category = $_GET['category'] ?? 'all';
 
-// =======================
 // API (AJAX)
-// =======================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     header('Content-Type: application/json');
@@ -80,13 +93,105 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit();
         }
 
-        $conn->query("
-            INSERT INTO donhang (idBan, TrangThai, NgayGio, TongTien)
-            VALUES ($table, 0, NOW(), 0)
-        ");
+        // =======================
+// KIỂM TRA ĐƠN CHƯA THANH TOÁN
+// =======================
 
-        $order_id = $conn->insert_id;
-        $tongTien = 0;
+$check = $conn->query("
+
+    SELECT id, TrangThai
+
+    FROM donhang
+
+    WHERE idBan = $table
+
+    AND DaThanhToan = 0
+
+    ORDER BY id ASC
+
+    LIMIT 1
+");
+
+// =======================
+// ĐÃ CÓ ĐƠN
+// =======================
+
+if($check->num_rows > 0){
+
+    $old = $check->fetch_assoc();
+
+    $order_id =
+    $old['id'];
+
+    $oldStatus =
+    (int)$old['TrangThai'];
+
+    // nếu đã hoàn thành
+    // mà gọi thêm món
+    // thì quay lại processing
+
+    if($oldStatus == 1){
+
+        $conn->query("
+
+            UPDATE donhang
+
+            SET TrangThai = 0
+
+            WHERE id = $order_id
+        ");
+    }
+}
+
+// =======================
+// CHƯA CÓ ĐƠN
+// =======================
+// 0 = chưa thanh toán
+else{
+
+    $conn->query("
+
+        INSERT INTO donhang
+        (
+            idBan,
+            TrangThai,
+            NgayGio,
+            TongTien,
+            DaThanhToan 
+        )
+
+        VALUES
+        (
+            $table,
+            0,
+            NOW(),
+            0,
+            0
+        )
+    ");
+
+    $order_id =
+    $conn->insert_id;
+}
+
+// =======================
+// LẤY TỔNG TIỀN CŨ
+// =======================
+
+$getTotal = $conn->query("
+
+    SELECT TongTien
+
+    FROM donhang
+
+    WHERE id = $order_id
+");
+
+$rowTotal =
+$getTotal->fetch_assoc();
+
+$tongTien =
+(float)$rowTotal['TongTien'];
 
         foreach ($_SESSION['cart'] as $item) {
 
@@ -108,10 +213,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $conn->query("
-            UPDATE donhang 
-            SET TongTien = $tongTien 
+            UPDATE donhang
+            SET
+            TongTien = $tongTien,
+            NgayGio = NOW()
             WHERE id = $order_id
         ");
+
+        //thêm mới
+// TẠO PHIẾU BẾp
+
+$noiDung = "";
+
+foreach ($_SESSION['cart'] as $item){
+
+    $noiDung .=
+    $item['name']
+    . " x"
+    . $item['qty']
+    . "\n";
+}
+
+$noiDung =
+$conn->real_escape_string(
+    $noiDung
+);
+
+$conn->query("
+
+    INSERT INTO phieubep
+    (
+        idDonHang,
+        idBan,
+        NoiDung,
+        NgayGio,
+        TrangThai
+    )
+
+    VALUES
+    (
+        $order_id,
+        $table,
+        '$noiDung',
+        NOW(),
+        0
+    )
+");
 
         $_SESSION['cart'] = [];
 

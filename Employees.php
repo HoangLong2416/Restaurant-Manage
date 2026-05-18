@@ -1,166 +1,103 @@
 <?php
-session_start();
+require_once 'config/connect.php'; // file kết nối  DB dacn_qlnh
 
-if(!isset($_SESSION['employees'])){
-    $_SESSION['employees'] = [
-        ["name"=>"Nguyen Van A","role"=>"Manager"],
-        ["name"=>"Tran Thi B","role"=>"Cashier"],
-    ];
+$message = "";
+
+// --- XỬ LÝ THÊM NHÂN VIÊN ---
+if (isset($_POST['add'])) {
+    $hoten = $_POST['HoTen'];
+    $email = $_POST['Email'];
+    $pass = $_POST['Password'];
+    $phone = $_POST['DienThoai'];
+    $diachi = $_POST['DiaChi'];
+    $vaitro = $_POST['VaiTro'];
+
+    $sql = "INSERT INTO nhanvien (HoTen, Email, Password, DienThoai, DiaChi, VaiTro) 
+            VALUES ('$hoten', '$email', '$pass', '$phone', '$diachi', '$vaitro')";
+    
+    if ($conn->query($sql) === TRUE) {
+        header("Location: Employees.php?msg=success");
+        exit();
+    } else {
+        $message = "❌ Lỗi: " . $conn->error;
+    }
 }
 
-/* ADD */
-if(isset($_POST['add'])){
-    $_SESSION['employees'][] = [
-        "name"=>$_POST['name'],
-        "role"=>$_POST['role']
-    ];
+// --- XỬ LÝ XÓA NHÂN VIÊN ---
+if (isset($_GET['delete'])) {
+    $id = $_GET['delete'];
+    $sql = "DELETE FROM nhanvien WHERE id = $id";
+    if ($conn->query($sql) === TRUE) {
+        header("Location: Employees.php");
+        exit();
+    }
 }
 
-/* DELETE */
-if(isset($_GET['delete'])){
-    unset($_SESSION['employees'][$_GET['delete']]);
-    $_SESSION['employees'] = array_values($_SESSION['employees']);
-}
-
-/* UPDATE */
-if(isset($_POST['update'])){
+// --- XỬ LÝ CẬP NHẬT NHÂN VIÊN ---
+if (isset($_POST['update'])) {
     $id = $_POST['id'];
-    $_SESSION['employees'][$id] = [
-        "name"=>$_POST['name'],
-        "role"=>$_POST['role']
-    ];
+    $hoten = $_POST['HoTen'];
+    $email = $_POST['Email'];
+    $pass = $_POST['Password'];
+    $phone = $_POST['DienThoai'];
+    $diachi = $_POST['DiaChi'];
+    $vaitro = $_POST['VaiTro'];
+
+    $sql = "UPDATE nhanvien SET 
+            HoTen='$hoten', Email='$email', Password='$pass', 
+            DienThoai='$phone', DiaChi='$diachi', VaiTro='$vaitro' 
+            WHERE id=$id";
+    
+    if ($conn->query($sql) === TRUE) {
+        header("Location: Employees.php");
+        exit();
+    }
 }
 
-$employees = $_SESSION['employees'];
+// --- LẤY DANH SÁCH NHÂN VIÊN TỪ DATABASE ---
+$result = $conn->query("SELECT * FROM nhanvien ORDER BY id DESC");
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
-<meta charset="UTF-8">
-<title>Employees</title>
+    <meta charset="UTF-8">
+    <title>Quản lý nhân viên - Database</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root { --primary-color: #5a3d2b; --bg-color: #f4f7f6; }
+        body { margin:0; font-family: 'Segoe UI', sans-serif; background-color: var(--bg-color); }
+        
+        .topbar { background: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .menu { display: flex; gap: 20px; }
+        .menu a { text-decoration: none; color: #666; font-weight: 600; padding: 5px 0; }
+        .menu a.active { color: var(--primary-color); border-bottom: 2px solid var(--primary-color); }
 
-<style>
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .page-header { text-align: center; margin-bottom: 30px; position: relative; }
+        .page-header h2 { color: var(--primary-color); font-size: 28px; }
+        
+        .add-btn { position: absolute; right: 0; top: 0; background: var(--primary-color); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
 
-/* BODY */
-body{
-    margin:0;
-    font-family:Arial;
-    background:#f5f5f5;
-}
+        .card-table { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: var(--primary-color); color: white; padding: 15px; text-align: left; font-size: 14px; }
+        td { padding: 15px; border-bottom: 1px solid #eee; font-size: 15px; }
+        tr:hover { background: #fff9f5; }
 
-/* TOPBAR */
-.topbar {
-    background: #fff;
-    padding: 15px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #ddd;
-    font-family: Arial, sans-serif;
-}
+        .role-badge { padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; }
+        .role-0 { background: #ffebee; color: #c62828; } /* Admin */
+        .role-1 { background: #e8f5e9; color: #2e7d32; } /* Bếp */
+        .role-2 { background: #e3f2fd; color: #1565c0; } /* Bồi bàn */
 
-.menu a {
-    margin-right: 20px;
-    text-decoration: none;
-    color: #333;
-    font-weight: bold;
-    padding-bottom: 5px;
-    transition: 0.3s;
-}
-
-.menu a.active {
-    color: orange;
-    border-bottom: 2px solid orange;
-}
-
-.menu a:hover {
-    color: orange;
-}
-
-.topbar-right {
-    color: #666;
-    font-size: 14px;
-}
-
-/* CONTAINER */
-.container{
-    padding:20px;
-}
-
-/* HEADER */
-.header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
-
-/* ADD BUTTON */
-.add-btn{
-    background:orange;
-    color:white;
-    padding:8px 12px;
-    border:none;
-    cursor:pointer;
-    border-radius:5px;
-}
-
-/* CARD */
-.employee{
-    background:white;
-    padding:15px;
-    border-radius:10px;
-    margin-top:10px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
-
-/* ACTIONS */
-.actions button, .actions a{
-    margin-left:10px;
-    cursor:pointer;
-}
-
-.edit{
-    color:blue;
-}
-
-.delete{
-    color:red;
-    text-decoration:none;
-}
-
-/* MODAL */
-.modal{
-    display:none;
-    position:fixed;
-    top:0;
-    left:0;
-    width:100%;
-    height:100%;
-    background:rgba(0,0,0,0.5);
-    justify-content:center;
-    align-items:center;
-}
-
-.modal-content{
-    background:white;
-    padding:20px;
-    border-radius:10px;
-    width:300px;
-}
-
-.modal input{
-    width:100%;
-    padding:8px;
-    margin-bottom:10px;
-}
-
-</style>
-
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index: 9999; }
+        .modal-content { background:white; padding:30px; border-radius:15px; width:450px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+        .btn-save { width: 100%; background: var(--primary-color); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    </style>
 </head>
-
 <body>
 
 <div class="topbar">
@@ -168,83 +105,111 @@ body{
         <a href="tables.php">Tables</a>
         <a href="Waiting line.php">Waiting line</a>
         <a href="Revenue.php">Revenue</a>
-        <a class="active">Employees</a>
+        <a href="dashboard.php">Dashboard</a>
+        <a href="Employees.php" class="active">Employees</a>
     </div>
-
-    <div>Admin</div>
+    <div class="admin-profile">Admin</div>
 </div>
 
 <div class="container">
-
-<div class="header">
-    <h2>Employees</h2>
-    <button class="add-btn" onclick="openAdd()">+ Add</button>
-</div>
-
-<!-- LIST -->
-<?php foreach($employees as $index => $e): ?>
-<div class="employee">
-
-    <div>
-        <b><?= $e['name'] ?></b><br>
-        <span><?= $e['role'] ?></span>
+    <div class="page-header">
+        <h2><i class="fa-solid fa-user-tie"></i> DANH SÁCH NHÂN VIÊN</h2>
+        <button class="add-btn" onclick="document.getElementById('addModal').style.display='flex'">+ Thêm mới</button>
     </div>
 
-    <div class="actions">
-        <button class="edit" onclick="openEdit(<?= $index ?>,'<?= $e['name'] ?>','<?= $e['role'] ?>')">Edit</button>
-        <a class="delete" href="?delete=<?= $index ?>">Delete</a>
+    <div class="card-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Họ Tên</th>
+                    <th>Email</th>
+                    <th>Điện thoại</th>
+                    <th>Địa chỉ</th>
+                    <th>Vai trò</th>
+                    <th style="text-align:right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php while($row = $result->fetch_assoc()): ?>
+                <tr>
+                    <td><b><?= $row['HoTen'] ?></b></td>
+                    <td><?= $row['Email'] ?></td>
+                    <td><?= $row['DienThoai'] ?></td>
+                    <td><?= $row['DiaChi'] ?></td>
+                    <td>
+                        <?php 
+                            $roles = [0 => 'Admin', 1 => 'Bếp', 2 => 'Bồi bàn'];
+                            $v = $row['VaiTro'];
+                            echo "<span class='role-badge role-$v'>".$roles[$v]."</span>";
+                        ?>
+                    </td>
+                    <td style="text-align:right">
+                        <i class="fa-solid fa-pen" style="color:blue; cursor:pointer; margin-right:15px;" 
+                           onclick="openEdit(<?= $row['id'] ?>, '<?= $row['HoTen'] ?>', '<?= $row['Email'] ?>', '<?= $row['Password'] ?>', '<?= $row['DienThoai'] ?>', '<?= $row['DiaChi'] ?>', <?= $row['VaiTro'] ?>)"></i>
+                        <a href="?delete=<?= $row['id'] ?>" onclick="return confirm('Xóa nhân viên này?')"><i class="fa-solid fa-trash" style="color:red;"></i></a>
+                    </td>
+                </tr>
+                <?php endwhile; ?>
+            </tbody>
+        </table>
     </div>
-
-</div>
-<?php endforeach; ?>
-
 </div>
 
-<!-- MODAL ADD -->
 <div class="modal" id="addModal">
     <div class="modal-content">
-        <form method="post">
-            <h3>Add Employee</h3>
-            <input type="text" name="name" placeholder="Name" required>
-            <input type="text" name="role" placeholder="Role" required>
-            <button name="add">Save</button>
+        <h3>Thêm nhân viên</h3>
+        <form method="POST">
+            <div class="form-group"><label>Họ tên</label><input type="text" name="HoTen" required></div>
+            <div class="form-group"><label>Email</label><input type="email" name="Email" required></div>
+            <div class="form-group"><label>Mật khẩu</label><input type="password" name="Password" required></div>
+            <div class="form-group"><label>Điện thoại</label><input type="text" name="DienThoai" required></div>
+            <div class="form-group"><label>Địa chỉ</label><input type="text" name="DiaChi"></div>
+            <div class="form-group"><label>Vai trò</label>
+                <select name="VaiTro">
+                    <option value="0">Admin</option>
+                    <option value="1">Bếp</option>
+                    <option value="2">Bồi bàn</option>
+                </select>
+            </div>
+            <button name="add" class="btn-save">Lưu lại</button>
         </form>
     </div>
 </div>
 
-<!-- MODAL EDIT -->
 <div class="modal" id="editModal">
     <div class="modal-content">
-        <form method="post">
-            <h3>Edit Employee</h3>
+        <h3>Sửa nhân viên</h3>
+        <form method="POST">
             <input type="hidden" name="id" id="editId">
-            <input type="text" name="name" id="editName">
-            <input type="text" name="role" id="editRole">
-            <button name="update">Update</button>
+            <div class="form-group"><label>Họ tên</label><input type="text" name="HoTen" id="editHoTen" required></div>
+            <div class="form-group"><label>Email</label><input type="email" name="Email" id="editEmail" required></div>
+            <div class="form-group"><label>Mật khẩu</label><input type="text" name="Password" id="editPass" required></div>
+            <div class="form-group"><label>Điện thoại</label><input type="text" name="DienThoai" id="editPhone" required></div>
+            <div class="form-group"><label>Địa chỉ</label><input type="text" name="DiaChi" id="editDiaChi"></div>
+            <div class="form-group"><label>Vai trò</label>
+                <select name="VaiTro" id="editVaiTro">
+                    <option value="0">Admin</option>
+                    <option value="1">Bếp</option>
+                    <option value="2">Bồi bàn</option>
+                </select>
+            </div>
+            <button name="update" class="btn-save">Cập nhật</button>
         </form>
     </div>
 </div>
 
 <script>
-
-function openAdd(){
-    document.getElementById("addModal").style.display="flex";
+function openEdit(id, name, email, pass, phone, address, role) {
+    document.getElementById('editModal').style.display = 'flex';
+    document.getElementById('editId').value = id;
+    document.getElementById('editHoTen').value = name;
+    document.getElementById('editEmail').value = email;
+    document.getElementById('editPass').value = pass;
+    document.getElementById('editPhone').value = phone;
+    document.getElementById('editDiaChi').value = address;
+    document.getElementById('editVaiTro').value = role;
 }
-
-function openEdit(id,name,role){
-    document.getElementById("editModal").style.display="flex";
-    document.getElementById("editId").value=id;
-    document.getElementById("editName").value=name;
-    document.getElementById("editRole").value=role;
-}
-
-window.onclick = function(e){
-    if(e.target.classList.contains("modal")){
-        e.target.style.display="none";
-    }
-}
-
+window.onclick = function(e) { if(e.target.className == 'modal') e.target.style.display = 'none'; }
 </script>
-
 </body>
 </html>

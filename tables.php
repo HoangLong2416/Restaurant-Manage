@@ -136,6 +136,17 @@ body{
     border-left: 6px solid green;
 }
 
+.order-btn{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#ff9900;
+    color:white;
+    margin-top:15px;
+    cursor:pointer;
+}
+
 /* 🟢 hoàn thành(cái này chưa liên quan) */
 .done {
     background: #e6ffe6 !important;
@@ -150,6 +161,42 @@ body{
     border-radius:12px;
     display:flex;
     justify-content:space-between;
+}
+
+/* TOAST */
+
+.toast{
+
+    position: fixed;
+
+    top: 25px;
+
+    right: 25px;
+
+    background: #1f2937;
+
+    color: white;
+
+    padding: 14px 22px;
+
+    border-radius: 12px;
+
+    font-weight: 600;
+
+    opacity: 0;
+
+    transform: translateY(-20px);
+
+    transition: .3s;
+
+    z-index: 9999;
+}
+
+.toast.show{
+
+    opacity: 1;
+
+    transform: translateY(0);
 }
 
 /* MODAL */
@@ -259,7 +306,7 @@ body{
         <input id="note" placeholder="Ghi chú">
 
        <button onclick="saveInfo()">Lưu</button>
-       <button onclick="goMenu()">Đặt món</button>
+      
     </div>
 </div>
 
@@ -286,9 +333,20 @@ updateClock();
 let currentTable = null;
 
 function openModal(id){
+
     currentTable = id;
 
+    let name = localStorage.getItem("name_"+id);
+
+    if(name){
+
+        showOrders(id);
+
+        return;
+    }
+
     document.getElementById("modal").style.display="flex";
+
     document.getElementById("tableId").innerText = id;
 
     document.getElementById("customerName").value =
@@ -299,7 +357,6 @@ function openModal(id){
 
     document.getElementById("note").value =
         localStorage.getItem("note_"+id) || "";
-        showOrders(id);
 }
 
 function saveInfo(){
@@ -321,6 +378,7 @@ function saveInfo(){
     localStorage.setItem("note_"+currentTable, note);
 
     // cập nhật UI
+    updateTables();
     loadTableStatus();
 
     document.getElementById("modal").style.display="none";
@@ -357,6 +415,15 @@ window.onclick = function(e){
     }
 }
 function goMenu(){
+    let name = localStorage.getItem(
+        "name_" + currentTable
+    );
+
+    if(!name){
+        alert("Vui lòng nhập thông tin khách hàng trước!");
+        return;
+    }
+
     window.location.href = "orders.php?table=" + currentTable;
 }
 
@@ -383,6 +450,11 @@ function loadTableStatus() {
             // 0: trống
             // 1: có khách
             // 2: đang làm
+
+            let name = localStorage.getItem("name_"+i);
+            if (name && status !== 2) {
+                table.classList.add("has-data");
+            }
 
             if (status === 1) {
                 table.classList.add("has-data"); // vàng
@@ -419,7 +491,14 @@ function showOrders(tableId){
         let html = "";
 
         if(tableOrders.length === 0){
-            html = "<p>Chưa có món</p>";
+            html = `
+                <p>Chưa có món</p>
+
+                <button onclick="goMenu()"
+                    class="order-btn">
+                    Đặt món
+                </button>
+            `;
         } else {
             tableOrders.forEach(order => {
                 html += "<h4>Đơn #" + order.id + "</h4>";
@@ -445,7 +524,18 @@ function showOrders(tableId){
                     border-radius: 8px;
                     cursor: pointer;
                     font-weight: bold;
-                ">💳 Thanh toán & Hoàn thành</button>
+                    margin-bottom: 10px;
+                "> Hoàn thành bàn </button>
+                <button onclick="goMenu()" style="
+                    width: 100%;
+                    padding: 10px;
+                    background: #2c1f1a;
+                    color: white;
+                    border: none;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    font-weight: bold;
+                ">🍽️ Đặt món</button>
             `;
         }
 
@@ -459,7 +549,7 @@ function showOrders(tableId){
 // =======================
 function finishTable(tableId) {
 
-    if (!confirm("Xác nhận thanh toán và hoàn thành bàn " + tableId + "?")) {
+    if (!confirm("Hoàn thành bàn " + tableId + "?")) {
         return;
     }
 
@@ -472,7 +562,7 @@ function finishTable(tableId) {
     .then(data => {
 
         if (data.status === 'success') {
-            alert("✅ Đã thanh toán! Bàn đã được reset.");
+            alert("✅ Đã hoàn thành! Bàn đã được reset.");
 
             // Reset localStorage của bàn
             localStorage.removeItem("name_" + tableId);
@@ -490,6 +580,80 @@ function finishTable(tableId) {
     })
     .catch(err => console.error("Lỗi hoàn thành bàn:", err));
 }
+
+// =======================
+// SHOW TOAST KHI ORDER
+// =======================
+
+if(
+    sessionStorage.getItem(
+        "orderSuccess"
+    ) === "1"
+){
+
+    showToast(
+        "Đã gửi món xuống bếp!"
+    );
+
+    sessionStorage.removeItem(
+        "orderSuccess"
+    );
+    
+// CHECK TOAST TỪ BẾP
+
+setInterval(()=>{
+
+    const doneMsg =
+
+    localStorage.getItem(
+        "doneToast"
+    );
+
+    if(doneMsg){
+
+        showToast(doneMsg);
+
+        localStorage.removeItem(
+            "doneToast"
+        );
+    }
+
+},1000);
+}
+
+// =======================
+// TOAST
+// =======================
+
+function showToast(message){
+
+    let toast =
+    document.getElementById("toast");
+
+    // chưa có thì tạo
+    if(!toast){
+
+        toast =
+        document.createElement("div");
+
+        toast.id = "toast";
+
+        toast.className = "toast";
+
+        document.body.appendChild(toast);
+    }
+
+    toast.innerText = message;
+
+    toast.classList.add("show");
+
+    setTimeout(()=>{
+
+        toast.classList.remove("show");
+
+    },2500);
+}
+
 </script>
 
 </body>

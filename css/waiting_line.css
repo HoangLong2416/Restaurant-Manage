@@ -265,17 +265,13 @@ body {
 }
 
 /* ===== STATUS ===== */
-.card.waiting {
-    border-left-color: #ff9800;
-}
-
 .card.processing {
-    border-left-color: #e53935;
+    border-left-color: #facc15;
 }
 
 .card.done {
     border-left-color: #4caf50;
-    opacity: 0.85;
+    opacity: 1;
 }
 
 /* ===== TITLE ===== */
