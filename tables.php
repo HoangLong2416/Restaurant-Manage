@@ -394,10 +394,16 @@ function updateTables(){
 
         table.className = "card";
 
-        if(name){
-            table.classList.add("has-data");
-        }
+  let ordered = localStorage.getItem(
+    "ordered_"+i
+);
 
+if(ordered){
+    table.classList.add("done");
+}
+else if(name){
+    table.classList.add("has-data");
+}
         document.getElementById("note-"+i).innerText =
     (note || "") + (people ? " - " + people + " người" : "");
     }
@@ -415,18 +421,33 @@ window.onclick = function(e){
     }
 }
 function goMenu(){
+    localStorage.setItem(
+        "ordered_"+currentTable,
+        "1"
+    );
+
     let name = localStorage.getItem(
-        "name_" + currentTable
+        "name_"+currentTable
     );
 
     if(!name){
+
         alert("Vui lòng nhập thông tin khách hàng trước!");
+
         return;
     }
 
-    window.location.href = "orders.php?table=" + currentTable;
-}
+    // đổi bàn sang màu xanh
+    localStorage.setItem(
+        "ordered_"+currentTable,
+        "1"
+    );
 
+    updateTables();
+
+    window.location.href =
+        "orders.php?table=" + currentTable;
+}
 // ================= LOAD TABLE STATUS =================
 function loadTableStatus() {
 
@@ -455,13 +476,24 @@ function loadTableStatus() {
             if (name && status !== 2) {
                 table.classList.add("has-data");
             }
+let ordered = localStorage.getItem(
+    "ordered_" + i
+);
 
-            if (status === 1) {
-                table.classList.add("has-data"); // vàng
+            if (ordered) {
+
+                table.classList.add("done");
+
             }
+            else if (status === 1) {
 
-            if (status === 2) {
-                table.classList.add("processing"); // xanh cây
+                table.classList.add("has-data");
+
+            }
+            else if (status === 2) {
+
+                table.classList.add("processing");
+
             }
         }
     })
@@ -568,6 +600,9 @@ function finishTable(tableId) {
             localStorage.removeItem("name_" + tableId);
             localStorage.removeItem("people_" + tableId);
             localStorage.removeItem("note_" + tableId);
+            localStorage.removeItem(
+                "ordered_" + tableId
+            );
 
             // Refresh UI
             updateTables();
