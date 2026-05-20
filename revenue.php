@@ -1,4 +1,6 @@
+
 <?php
+
 date_default_timezone_set("Asia/Ho_Chi_Minh");
 
 $page = basename($_SERVER['PHP_SELF']);
@@ -10,8 +12,12 @@ require_once 'config/connect.php';
 ========================= */
 
 $result = $conn->query("
-    SELECT * FROM donhang
-    ORDER BY id DESC
+
+    SELECT *
+
+    FROM donhang
+
+    ORDER BY NgayGio DESC
 ");
 
 $orders = [];
@@ -27,20 +33,59 @@ while($row = $result->fetch_assoc()){
 
     while($i = $ct->fetch_assoc()){
 
-        $items[] = [
+        $status = 0;
+
+// tìm trạng thái trong phieubep
+
+$getPB = $conn->query("
+
+    SELECT TrangThai
+
+    FROM phieubep
+
+    WHERE idDonHang = {$row['id']}
+
+    ORDER BY id DESC
+
+    LIMIT 1
+");
+
+if($getPB && $getPB->num_rows > 0){
+
+    $pb =
+    $getPB->fetch_assoc();
+
+    $status =
+    (int)$pb['TrangThai'];
+}
+
+$items[] = [
+
     "name"   => $i['TenMonAn'],
+
     "qty"    => $i['SoLuong'],
+
     "price"  => $i['DonGia'],
-    "status" => $row['TrangThai']
+
+    "status" => $status
 ];
     }
 
     $orders[] = [
+
         "id"    => $row['id'],
+
         "table" => "Bàn ".$row['idBan'],
+
         "time"  => date("H:i", strtotime($row['NgayGio'])),
+
         "date"  => date("Y-m-d", strtotime($row['NgayGio'])),
-        "items" => $items
+
+        "items" => $items,
+
+        "total" => $row['TongTien'],
+
+        "paid"  => (int)$row['DaThanhToan']
     ];
 }
 ?>
@@ -73,8 +118,6 @@ font-family:'Segoe UI';
 background:#f4f1ec;
 color:#333;
 }
-
-/* ================= NAVBAR ================= */
 
 .topbar{
 background:white;
@@ -110,8 +153,6 @@ color:#d4a373;
 color:#d4a373;
 border-bottom:3px solid #d4a373;
 }
-
-/* ================= HEADER ================= */
 
 .header{
 display:flex;
@@ -152,8 +193,6 @@ box-shadow:0 4px 12px rgba(0,0,0,0.08);
 font-weight:600;
 }
 
-/* ================= BOX ================= */
-
 .box{
 margin:20px 30px;
 background:
@@ -172,35 +211,6 @@ color:#ffd27f;
 margin-bottom:18px;
 font-size:28px;
 }
-
-/* ================= NOTIFY ================= */
-
-.notify-grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-gap:18px;
-margin-top:20px;
-}
-
-.notify-card{
-background:rgba(255,255,255,0.12);
-padding:20px;
-border-radius:20px;
-backdrop-filter:blur(5px);
-}
-
-.notify-card i{
-font-size:30px;
-margin-bottom:15px;
-color:#ffd27f;
-}
-
-.notify-card h3{
-font-size:18px;
-margin-bottom:8px;
-}
-
-/* ================= FILTER ================= */
 
 .filter{
 display:flex;
@@ -230,8 +240,6 @@ transition:0.3s;
 transform:translateY(-2px);
 }
 
-/* ================= REVENUE ================= */
-
 .revenue-layout{
 display:grid;
 grid-template-columns:1.2fr 0.8fr;
@@ -245,21 +253,12 @@ padding:22px;
 border-radius:24px;
 }
 
-/* FIX WHITE TEXT */
-
 .left-panel,
 .right-panel,
 .left-panel *,
 .right-panel *{
 color:#333 !important;
 }
-
-.left-panel .panel-title,
-.right-panel .panel-title{
-color:#5a3d2b !important;
-}
-
-/* ================= PANEL ================= */
 
 .panel-title{
 display:flex;
@@ -270,8 +269,6 @@ font-weight:bold;
 margin-bottom:20px;
 color:#5a3d2b;
 }
-
-/* ================= TABLE ================= */
 
 .table-wrap{
 overflow-x:auto;
@@ -324,23 +321,6 @@ color:#dc2626 !important;
 font-weight:bold;
 }
 
-/* ================= DETAIL ================= */
-
-.detail-card{
-background:white;
-padding:18px;
-border-radius:18px;
-margin-bottom:16px;
-box-shadow:0 4px 14px rgba(0,0,0,0.08);
-border-left:5px solid #d4a373;
-transition:0.3s;
-}
-
-.detail-card:hover{
-transform:translateY(-2px);
-box-shadow:0 8px 18px rgba(0,0,0,0.12);
-}
-
 .empty-box{
 text-align:center;
 margin-top:120px;
@@ -352,8 +332,6 @@ font-size:70px;
 margin-bottom:15px;
 color:#8b5e3c !important;
 }
-
-/* ================= BUTTON ================= */
 
 .right-actions{
 display:flex;
@@ -383,33 +361,9 @@ background:
 linear-gradient(135deg,#5a3d2b,#8b5e3c);
 }
 
-.update-action{
-background:
-linear-gradient(135deg,#27ae60,#2ecc71);
-}
-
-.pay-action{
-background:
-linear-gradient(135deg,#d35400,#f39c12);
-}
-
-/* ================= FOOTER ================= */
-
-.footer-note{
-margin-top:25px;
-text-align:center;
-color:#eee;
-font-size:15px;
-line-height:1.8;
-}
-
-/* ================= HIDDEN ================= */
-
 .detail-box{
 display:none;
 }
-
-/* ================= RESPONSIVE ================= */
 
 @media(max-width:1000px){
 
@@ -428,8 +382,6 @@ align-items:flex-start;
 
 <body>
 
-<!-- ================= TOPBAR ================= -->
-
 <div class="topbar">
 
 <div class="menu">
@@ -439,19 +391,14 @@ class="<?= $page=='tables.php'?'active':'' ?>">
 Tables
 </a>
 
-<a href="waiting line.php"
-class="<?= $page=='waiting line.php'?'active':'' ?>">
+<a href="waiting_line.php"
+class="<?= $page=='waiting_line.php'?'active':'' ?>">
 Waiting Line
 </a>
 
 <a href="revenue.php"
 class="<?= $page=='revenue.php'?'active':'' ?>">
 Revenue
-</a>
-
-<a href="dashboard.php"
-class="<?= $page=='dashboard.php'?'active':'' ?>">
-Dashboard
 </a>
 
 <a href="employees.php"
@@ -462,8 +409,6 @@ Employees
 </div>
 
 </div>
-
-<!-- ================= HEADER ================= -->
 
 <div class="header">
 
@@ -496,60 +441,6 @@ Admin
 </div>
 
 </div>
-
-<!-- ================= NOTIFY ================= -->
-
-<div class="box">
-
-<h2>
-
-<i class="fa-solid fa-bell"></i>
-
-Thông báo hệ thống
-
-</h2>
-
-<div class="notify-grid">
-
-<div class="notify-card">
-
-<i class="fa-solid fa-fire-burner"></i>
-
-<h3 id="doing">
-0 món đang làm
-</h3>
-
-<p>Nhà bếp đang xử lý món ăn</p>
-
-</div>
-
-<div class="notify-card">
-
-<i class="fa-solid fa-circle-check"></i>
-
-<h3 id="done">
-0 món hoàn thành
-</h3>
-
-<p>Sẵn sàng phục vụ khách</p>
-
-</div>
-
-<div class="notify-card">
-
-<i class="fa-solid fa-wallet"></i>
-
-<h3>Hệ thống ổn định</h3>
-
-<p>Restaurant Luxury đang hoạt động</p>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- ================= REVENUE ================= -->
 
 <div class="box">
 
@@ -595,8 +486,6 @@ Lọc
 
 <div class="revenue-layout">
 
-<!-- ================= LEFT ================= -->
-
 <div class="left-panel">
 
 <div class="panel-title">
@@ -613,7 +502,6 @@ Danh sách đơn hàng
 
 <tr>
 
-<th>Chọn</th>
 <th>ID</th>
 <th>Ngày/Giờ</th>
 <th>Bàn</th>
@@ -628,17 +516,8 @@ Danh sách đơn hàng
 class="order-row"
 onclick="showDetail('<?= $o['id'] ?>')"
 data-id="<?= $o['id'] ?>"
-data-paid="unpaid"
+data-paid="<?= $o['paid'] ? 'paid' : 'unpaid' ?>"
 data-date="<?= $o['date'] ?>">
-
-<td>
-
-<input
-type="checkbox"
-class="bill-check"
-value="<?= $o['id'] ?>">
-
-</td>
 
 <td>#<?= $o['id'] ?></td>
 
@@ -655,11 +534,18 @@ value="<?= $o['id'] ?>">
 <td><?= $o['table'] ?></td>
 
 <td class="total">
-0 đ
+
+<?= number_format($o['total']) ?> đ
+
 </td>
 
-<td class="status unpaid">
-❌ Chưa thanh toán
+<td class="status <?= $o['paid'] ? 'paid' : 'unpaid' ?>">
+
+<?= $o['paid']
+? '✔ Đã thanh toán'
+: '❌ Chưa thanh toán'
+?>
+
 </td>
 
 </tr>
@@ -671,8 +557,6 @@ value="<?= $o['id'] ?>">
 </div>
 
 </div>
-
-<!-- ================= RIGHT ================= -->
 
 <div class="right-panel">
 
@@ -712,37 +596,13 @@ onclick="printCurrentBill()">
 
 </button>
 
-<button
-class="action-btn update-action"
-onclick="updateCurrentOrder()">
-
-✔ Cập Nhật
-
-</button>
-
-<button
-class="action-btn pay-action"
-onclick="paySelectedTables()">
-
-<i class="fa-solid fa-cash-register"></i>
-
-Thanh toán chung
-
-</button>
-
 </div>
 
 </div>
 
 </div>
 
-<div class="footer-note">
-
 </div>
-
-</div>
-
-<!-- ================= DETAIL TABLE ================= -->
 
 <div class="detail-box">
 
@@ -770,54 +630,25 @@ data-price="<?= $it['price'] ?>">
 
 <td>
 
-<?php
+<?php if($it['status'] == 0): ?>
 
-$status = $it['status'];
+<span style='
+color:#92400e;
+font-weight:bold;
+'>
+Đang làm
+</span>
 
-if($status == 0){
+<?php else: ?>
 
-    echo "
-    <span style='
-    color:#f39c12;
-    font-weight:bold;
-    '>
-    Đang chờ
-    </span>";
+<span style='
+color:#15803d;
+font-weight:bold;
+'>
+Hoàn thành
+</span>
 
-}
-else if($status == 1){
-
-    echo "
-    <span style='
-    color:#3498db;
-    font-weight:bold;
-    '>
-    Đang làm
-    </span>";
-
-}
-else if($status == 2){
-
-    echo "
-    <span style='
-    color:#27ae60;
-    font-weight:bold;
-    '>
-    Hoàn thành
-    </span>";
-
-}
-else{
-
-    echo "
-    <span style='
-    color:#e74c3c;
-    font-weight:bold;
-    '>
-    Hủy
-    </span>";
-}
-?>
+<?php endif; ?>
 
 </td>
 
@@ -832,8 +663,6 @@ else{
 
 <script>
 
-/* ================= CLOCK ================= */
-
 setInterval(()=>{
 
 document.getElementById("clock")
@@ -841,115 +670,6 @@ document.getElementById("clock")
 new Date().toLocaleTimeString();
 
 },1000);
-
-/* ================= NOTIFY ================= */
-
-function updateNotify(){
-
-let doing = 0;
-let done = 0;
-
-document.querySelectorAll(
-"#detailTable tr"
-).forEach(r=>{
-
-let text = r.innerText;
-
-if(text.includes("Đang làm")){
-doing++;
-}
-
-if(text.includes("Hoàn thành")){
-done++;
-}
-
-});
-
-document.getElementById("doing")
-.innerText =
-doing + " món đang làm";
-
-document.getElementById("done")
-.innerText =
-done + " món hoàn thành";
-}
-
-updateNotify();
-
-
-/* ================= UPDATE ORDER ================= */
-
-function updateOrder(id){
-
-let allDone = true;
-
-document.querySelectorAll(
-`#detailTable tr[data-id='${id}']`
-).forEach(r=>{
-
-let text = r.innerText;
-
-if(!text.includes("Hoàn thành")){
-allDone = false;
-}
-
-});
-
-let row = document.querySelector(
-`#orderTable tr[data-id='${id}']`
-);
-
-let cell = row.querySelector(".status");
-
-let totalCell = row.querySelector(".total");
-
-if(allDone){
-
-cell.className = "status paid";
-
-cell.innerHTML =
-"✔ Đã thanh toán";
-
-row.dataset.paid = "paid";
-
-/* TOTAL */
-
-let total = 0;
-
-document.querySelectorAll(
-`#detailTable tr[data-id='${id}']`
-).forEach(r=>{
-
-let qty = parseInt(
-r.querySelector(".qty").innerText
-);
-
-let price = parseInt(
-r.querySelector(".price")
-.dataset.price
-);
-
-total += qty * price;
-
-});
-
-totalCell.innerText =
-total.toLocaleString() + " đ";
-
-}else{
-
-cell.className = "status unpaid";
-
-cell.innerHTML =
-"❌ Chưa thanh toán";
-
-row.dataset.paid = "unpaid";
-
-totalCell.innerText = "0 đ";
-}
-}
-
-/* ================= FILTER ================= */
 
 function filterTable(){
 
@@ -982,8 +702,6 @@ r.style.display = show ? "" : "none";
 });
 }
 
-/* ================= DETAIL ================= */
-
 let currentOrderId = null;
 
 function showDetail(id){
@@ -992,224 +710,227 @@ currentOrderId = id;
 
 let html = "";
 
+let total = 0;
+
 let stt = 1;
+
+html += `
+
+<div style="
+background:#f5ebe0;
+border:1px solid #d6b48a;
+border-radius:18px;
+padding:16px 20px;
+margin-bottom:18px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:12px;
+font-size:14px;
+font-weight:600;
+">
+
+<div style="
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+">
+
+<div>
+Mã đơn:
+<b>#${id}</b>
+</div>
+
+<div>
+Bàn:
+<b>${
+document.querySelector(
+`#orderTable tr[data-id='${id}'] td:nth-child(3)`
+).innerText
+}</b>
+</div>
+
+</div>
+
+`;
+
+html += `
+
+<div style="
+background:white;
+border-radius:18px;
+overflow:hidden;
+border:1px solid #ddd;
+box-shadow:0 4px 14px rgba(0,0,0,0.08);
+">
+
+<div style="
+background:
+linear-gradient(135deg,#d4a373,#f4b04f);
+padding:14px 18px;
+color:#4b2e23;
+font-weight:bold;
+font-size:15px;
+display:flex;
+align-items:center;
+gap:10px;
+">
+
+<i class="fa-solid fa-table-list"></i>
+
+DANH SÁCH ĐẶT MÓN
+
+</div>
+
+<div style="
+display:grid;
+grid-template-columns:
+0.5fr 2.2fr 1.3fr 1fr 1.5fr 1.4fr;
+background:#f8f5f2;
+padding:14px 10px;
+font-weight:bold;
+font-size:14px;
+border-bottom:1px solid #ddd;
+text-align:center;
+">
+
+<div>STT</div>
+<div>Món ăn</div>
+<div>Đơn giá</div>
+<div>Số lượng</div>
+<div>Trạng thái</div>
+<div>Thành tiền</div>
+
+</div>
+
+`;
 
 document.querySelectorAll(
 `#detailTable tr[data-id='${id}']`
 ).forEach(r=>{
 
-let orderId =
-r.children[0].innerText;
-
 let name =
 r.children[1].innerText;
 
 let qty =
-r.querySelector(".qty").innerText;
+parseInt(
+r.querySelector(".qty").innerText
+);
 
 let price =
-r.querySelector(".price").innerText;
+parseInt(
+r.querySelector(".price")
+.dataset.price
+);
 
-let status =
+let thanhTien =
+qty * price;
+
+total += thanhTien;
+
+let statusText =
 r.children[4].innerText.trim();
 
-/* ================= STATUS ================= */
+let statusHTML = ``;
 
-let statusColor = "#f39c12";
+// processing
+if(
+    statusText.includes("Đang làm")
+){
 
-let statusIcon =
-'<i class="fa-solid fa-fire-flame-curved"></i>';
+    statusHTML = `
 
-if(status.includes("Hoàn thành")){
+    <span style="
+    background:#fef3c7;
+    color:#92400e;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+    ">
 
-statusColor = "#27ae60";
+    Đang làm
 
-statusIcon =
-'<i class="fa-solid fa-circle-check"></i>';
+    </span>
+    `;
 }
 
-if(status.includes("Hủy")){
+// done
+else{
 
-statusColor = "#e74c3c";
+    statusHTML = `
 
-statusIcon =
-'<i class="fa-solid fa-circle-xmark"></i>';
+    <span style="
+    background:#dcfce7;
+    color:#15803d;
+    padding:6px 10px;
+    border-radius:18px;
+    font-size:11px;
+    font-weight:bold;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    white-space:nowrap;
+    min-width:90px;
+    ">
+
+    Hoàn thành
+
+    </span>
+    `;
 }
-
-/* ================= FOOD ICON ================= */
-
-let foodIcon =
-'<i class="fa-solid fa-utensils"></i>';
-
-if(name.toLowerCase().includes("salad")){
-foodIcon =
-'<i class="fa-solid fa-leaf"></i>';
-}
-
-if(name.toLowerCase().includes("bò")){
-foodIcon =
-'<i class="fa-solid fa-drumstick-bite"></i>';
-}
-
-if(name.toLowerCase().includes("gà")){
-foodIcon =
-'<i class="fa-solid fa-drumstick-bite"></i>';
-}
-
-if(name.toLowerCase().includes("tôm")){
-foodIcon =
-'<i class="fa-solid fa-shrimp"></i>';
-}
-
-if(name.toLowerCase().includes("cá")){
-foodIcon =
-'<i class="fa-solid fa-fish"></i>';
-}
-
-if(name.toLowerCase().includes("soup")){
-foodIcon =
-'<i class="fa-solid fa-bowl-food"></i>';
-}
-
-/* ================= HTML ================= */
 
 html += `
 
-<div class="detail-card">
-
 <div style="
-display:flex;
-justify-content:space-between;
+display:grid;
+grid-template-columns:
+0.5fr 2fr 1fr 1fr 1.2fr 1.2fr;
+padding:15px 10px;
+font-size:14px;
+text-align:center;
 align-items:center;
-margin-bottom:18px;
-flex-wrap:wrap;
-gap:12px;
+background:white;
+border-bottom:1px solid #eee;
 ">
 
-<div style="
-display:flex;
-align-items:center;
-gap:14px;
-">
+<div>${stt++}</div>
 
 <div style="
-width:52px;
-height:52px;
-border-radius:16px;
-background:
-linear-gradient(135deg,#f39c12,#f1c40f);
-display:flex;
-align-items:center;
-justify-content:center;
-color:white;
-font-size:20px;
-box-shadow:0 6px 14px rgba(0,0,0,0.15);
-">
-
-${foodIcon}
-
-</div>
-
-<div>
-
-<div style="
-font-size:18px;
-font-weight:700;
+font-weight:600;
 color:#5a3d2b;
+text-align:left;
+padding-left:10px;
 ">
 
 ${name}
 
 </div>
 
-<div style="
-font-size:13px;
-color:#999;
-margin-top:4px;
-">
-
-Restaurant Luxury Food
-
-</div>
-
-</div>
-
-</div>
-
-<div style="
-background:${statusColor};
-color:white;
-padding:9px 16px;
-border-radius:30px;
-font-size:13px;
-font-weight:bold;
-display:flex;
-align-items:center;
-gap:8px;
-box-shadow:0 4px 10px rgba(0,0,0,0.12);
-">
-
-${statusIcon}
-
-${status}
-
-</div>
-
-</div>
-
-<div style="
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:15px;
-background:#faf7f3;
-padding:16px;
-border-radius:16px;
-font-size:15px;
-">
-
 <div>
-
-<b>
-<i class="fa-solid fa-hashtag"></i>
-ID:
-</b>
-
-#${orderId}
-
+<span style="
+white-space:nowrap;
+font-weight:600;
+">
+${price.toLocaleString()} đ
+</span>
 </div>
 
 <div>
-
-<b>
-<i class="fa-solid fa-list-ol"></i>
-STT:
-</b>
-
-${stt++}
-
-</div>
-
-<div>
-
-<b>
-<i class="fa-solid fa-layer-group"></i>
-Số lượng:
-</b>
-
 ${qty}
-
 </div>
 
 <div>
-
-<b>
-<i class="fa-solid fa-money-bill-wave"></i>
-Đơn giá:
-</b>
-
-${price}
-
+${statusHTML}
 </div>
+
+<div style="
+font-weight:bold;
+color:#444;
+">
+
+${thanhTien.toLocaleString()} đ
 
 </div>
 
@@ -1219,31 +940,38 @@ ${price}
 
 });
 
+html += `
+
+<div style="
+display:flex;
+justify-content:flex-end;
+padding:16px 20px;
+background:#faf7f3;
+font-size:16px;
+font-weight:bold;
+gap:20px;
+">
+
+<div>Tổng (₫):</div>
+
+<div style="
+color:#dc2626;
+font-size:18px;
+">
+
+${total.toLocaleString()} đ
+
+</div>
+
+</div>
+
+</div>
+
+`;
+
 document.getElementById(
 "detailBox"
 ).innerHTML = html;
-}
-/* ================= PRINT ================= */
-
-function printBill(id){
-
-let row = document.querySelector(
-`#orderTable tr[data-id='${id}']`
-);
-
-if(row.dataset.paid !== "paid"){
-
-alert(
-"❌ Đơn chưa thanh toán nên không thể in bill"
-);
-
-return;
-}
-
-window.open(
-"print_bill.php?id=" + id,
-"_blank"
-);
 }
 
 function printCurrentBill(){
@@ -1255,85 +983,49 @@ alert("Chọn đơn hàng trước");
 return;
 }
 
-printBill(currentOrderId);
-}
+let currentRow = document.querySelector(
+`#orderTable tr[data-id='${currentOrderId}']`
+);
 
-/* ================= UPDATE ================= */
+let tableName =
+currentRow.children[2].innerText.trim();
 
-function updateCurrentOrder(){
-
-if(!currentOrderId){
-
-alert("Chọn đơn hàng trước");
-
-return;
-}
-
-updateOrder(currentOrderId);
-
-alert("✔ Đã cập nhật");
-}
-
-/* ================= PAY ALL ================= */
-
-function paySelectedTables(){
-
-let ids = [];
+let sameTableIds = [];
 
 document.querySelectorAll(
-".bill-check:checked"
-).forEach(c=>{
+"#orderTable tr.order-row"
+).forEach(r=>{
 
-ids.push(c.value);
+let tb =
+r.children[2].innerText.trim();
+
+if(
+tb === tableName &&
+r.dataset.paid === "paid"
+){
+
+sameTableIds.push(r.dataset.id);
+
+}
 
 });
 
-if(ids.length===0){
+if(sameTableIds.length === 0){
 
-alert(
-"❌ Hãy chọn bàn cần thanh toán"
-);
+alert("Không có hóa đơn đã thanh toán");
 
 return;
-}
-
-for(let id of ids){
-
-let row = document.querySelector(
-`#orderTable tr[data-id='${id}']`
-);
-
-if(row.dataset.paid !== "paid"){
-
-alert(
-"❌ Có bàn chưa hoàn thành thanh toán"
-);
-
-return;
-}
 }
 
 window.open(
-"print_bill.php?ids=" + ids.join(","),
+"print_bill.php?ids=" +
+sameTableIds.join(","),
 "_blank"
 );
 }
-
-/* ================= AUTO UPDATE ================= */
-
-document.querySelectorAll(
-"#orderTable tr"
-).forEach((r,i)=>{
-
-    if(i===0) return;
-
-    updateOrder(r.dataset.id);
-
-});
-
-updateNotify();
 
 </script>
 
 </body>
 </html>
+
