@@ -1,3 +1,4 @@
+
 <?php
 
 require_once 'config/connect.php';
@@ -5,88 +6,219 @@ require_once 'config/connect.php';
 date_default_timezone_set("Asia/Ho_Chi_Minh");
 
 /* =========================
-   HỖ TRỢ IN 1 BILL
-   HOẶC NHIỀU BILL
+   VALIDATE
+========================= */
+
+if(
+!isset($_GET['id'])
+&&
+!isset($_GET['ids'])
+){
+    die("Không tìm thấy hóa đơn");
+}
+
+/* =========================
+   INIT
 ========================= */
 
 $total = 0;
 $vatPercent = 10;
 
-$details = null;
+$order = null;
+$details = [];
+
+$orderIds = [];
+
+/* =========================
+   NHIỀU BILL
+========================= */
 
 if(isset($_GET['ids'])){
 
-    $ids = explode(",", $_GET['ids']);
+    $ids =
+    explode(",", $_GET['ids']);
 
-    $where = implode(",",
-        array_map('intval',$ids)
+    $ids =
+    array_map(
+        'intval',
+        $ids
     );
 
-    $details = $conn->query("
+    $where =
+    implode(",", $ids);
+
+    // =========================
+    // CHỈ LẤY BILL ĐÃ THANH TOÁN
+    // =========================
+
+    $orders = $conn->query("
+
         SELECT *
-        FROM chitietdonhang
-        WHERE idDonHang IN($where)
+
+        FROM donhang
+
+        WHERE id IN($where)
+
+        AND DaThanhToan = 1
+
+        ORDER BY NgayGio ASC
     ");
 
-    /* =========================
-       LẤY DANH SÁCH BÀN
-    ========================= */
+    if(!$orders || $orders->num_rows == 0){
+
+        die("Không có hóa đơn hợp lệ");
+    }
 
     $tableNames = [];
 
-    $getTables = $conn->query("
-        SELECT DISTINCT idBan
-        FROM donhang
-        WHERE id IN($where)
-    ");
+    $latestTime = '';
 
-    while($tb = $getTables->fetch_assoc()){
+    while($o = $orders->fetch_assoc()){
+
+        $orderIds[] =
+        $o['id'];
 
         $tableNames[] =
-        "Bàn ".$tb['idBan'];
+        "Bàn ".$o['idBan'];
+
+        $latestTime =
+        $o['NgayGio'];
+
+        $total +=
+        (float)$o['TongTien'];
     }
 
     $order = [
 
         'idBan' =>
-        implode(", ", $tableNames),
+        implode(", ", array_unique($tableNames)),
 
         'NgayGio' =>
-        date('Y-m-d H:i:s')
-
+        $latestTime
     ];
+}
 
-    $id = implode(", ", $ids);
+/* =========================
+   1 BILL
+========================= */
 
-}else{
+else{
 
-    if (!isset($_GET['id'])) {
+    $id =
+    intval($_GET['id']);
 
-        die("Không tìm thấy hóa đơn");
-    }
+    $getOrder =
+    $conn->query("
 
-    $id = intval($_GET['id']);
-
-    $order = $conn->query("
         SELECT *
+
         FROM donhang
+
         WHERE id = $id
-    ")->fetch_assoc();
+    ");
 
-    if(!$order){
-
+    if(
+    !$getOrder
+    ||
+    $getOrder->num_rows == 0
+    ){
         die("Hóa đơn không tồn tại");
     }
 
-    $details = $conn->query("
-        SELECT *
-        FROM chitietdonhang
-        WHERE idDonHang = $id
-    ");
+    $o =
+    $getOrder->fetch_assoc();
+
+    // chỉ cho in bill đã thanh toán
+
+    if($o['DaThanhToan'] != 1){
+
+        die("Hóa đơn chưa thanh toán");
+    }
+
+    $orderIds[] =
+    $o['id'];
+
+    $order = $o;
 
     $order['idBan'] =
     "Bàn ".$order['idBan'];
+
+    $total =
+    (float)$order['TongTien'];
 }
+
+/* =========================
+   LOAD ITEMS
+========================= */
+
+$whereIds =
+implode(",", $orderIds);
+
+$getItems = $conn->query("
+
+    SELECT *
+
+    FROM chitietdonhang
+
+    WHERE idDonHang IN($whereIds)
+");
+
+/* =========================
+   ITEMS
+========================= */
+
+while($item =
+$getItems->fetch_assoc()){
+
+    $status = 0;
+
+    // =========================
+    // LẤY STATUS TỪ PHIEUBEP
+    // =========================
+
+    $getPB = $conn->query("
+
+        SELECT TrangThai
+
+        FROM phieubep
+
+        WHERE idDonHang =
+        {$item['idDonHang']}
+
+        ORDER BY id DESC
+
+        LIMIT 1
+    ");
+
+    if(
+    $getPB
+    &&
+    $getPB->num_rows > 0
+    ){
+
+        $pb =
+        $getPB->fetch_assoc();
+
+        $status =
+        (int)$pb['TrangThai'];
+    }
+
+    $item['StatusBep'] =
+    $status;
+
+    $details[] =
+    $item;
+}
+
+/* =========================
+   VAT
+========================= */
+
+$vat =
+($total * $vatPercent) / 100;
+
+$grandTotal =
+$total + $vat;
 
 ?>
 
@@ -102,15 +234,7 @@ content="width=device-width, initial-scale=1.0">
 
 <title>
 
-<?php if(isset($_GET['ids'])): ?>
-
-Hóa đơn thanh toán tổng
-
-<?php else: ?>
-
-Hóa đơn #<?= $id ?>
-
-<?php endif; ?>
+Hóa đơn thanh toán
 
 </title>
 
@@ -132,8 +256,6 @@ padding:40px 20px;
 color:#333;
 }
 
-/* ================= BILL ================= */
-
 .bill{
 max-width:900px;
 margin:auto;
@@ -142,8 +264,6 @@ border-radius:28px;
 overflow:hidden;
 box-shadow:0 12px 35px rgba(0,0,0,0.12);
 }
-
-/* ================= HEADER ================= */
 
 .bill-header{
 background:
@@ -158,19 +278,10 @@ justify-content:space-between;
 align-items:flex-start;
 flex-wrap:wrap;
 gap:20px;
-padding-top:5px;
-}
-
-.brand-left{
-padding-top:4px;
 }
 
 .brand-left h1{
 font-size:38px;
-margin:0;
-line-height:1.1;
-font-weight:700;
-letter-spacing:-0.8px;
 display:flex;
 align-items:center;
 gap:12px;
@@ -178,28 +289,19 @@ color:white;
 }
 
 .brand-left h1 i{
-font-size:34px;
 color:#f4c27a;
 }
 
 .brand-left p{
-opacity:0.92;
-font-size:15px;
 margin-top:10px;
-font-weight:500;
-letter-spacing:0.2px;
-}
-
-.brand-right{
-text-align:right;
-padding-top:4px;
+font-size:15px;
+opacity:0.9;
 }
 
 .invoice-id{
-font-size:22px;
-font-weight:700;
+font-size:24px;
+font-weight:bold;
 margin-bottom:10px;
-line-height:1.2;
 }
 
 .invoice-date{
@@ -207,35 +309,29 @@ font-size:15px;
 opacity:0.92;
 }
 
-/* ================= INFO ================= */
-
 .info-box{
 display:grid;
 grid-template-columns:1fr 1fr;
 gap:20px;
 padding:30px;
 background:#fafafa;
-border-bottom:1px solid #eee;
 }
 
 .info-card{
 background:white;
-border-radius:18px;
 padding:22px;
+border-radius:18px;
 box-shadow:0 3px 10px rgba(0,0,0,0.05);
 }
 
 .info-card h3{
-color:#8b5e3c;
 margin-bottom:15px;
-font-size:18px;
+color:#8b5e3c;
 }
 
 .info-card p{
 margin:10px 0;
 }
-
-/* ================= TABLE ================= */
 
 .table-wrap{
 padding:30px;
@@ -279,7 +375,23 @@ color:#16a34a;
 font-weight:bold;
 }
 
-/* ================= TOTAL ================= */
+.processing{
+background:#fef3c7;
+color:#92400e;
+padding:6px 12px;
+border-radius:20px;
+font-size:12px;
+font-weight:bold;
+}
+
+.done{
+background:#dcfce7;
+color:#15803d;
+padding:6px 12px;
+border-radius:20px;
+font-size:12px;
+font-weight:bold;
+}
 
 .total-box{
 display:flex;
@@ -310,8 +422,6 @@ font-weight:bold;
 color:#dc2626;
 }
 
-/* ================= STATUS ================= */
-
 .status-paid{
 display:inline-block;
 margin-top:15px;
@@ -322,8 +432,6 @@ border-radius:30px;
 font-weight:bold;
 font-size:14px;
 }
-
-/* ================= BUTTON ================= */
 
 .action{
 text-align:center;
@@ -345,10 +453,7 @@ transition:0.3s;
 
 .print-btn:hover{
 transform:translateY(-2px);
-box-shadow:0 5px 15px rgba(0,0,0,0.2);
 }
-
-/* ================= FOOTER ================= */
 
 .footer{
 text-align:center;
@@ -357,8 +462,6 @@ color:#777;
 border-top:1px solid #eee;
 font-size:14px;
 }
-
-/* ================= PRINT ================= */
 
 @media print{
 
@@ -377,8 +480,6 @@ display:none;
 }
 }
 
-/* ================= MOBILE ================= */
-
 @media(max-width:768px){
 
 .info-box{
@@ -387,20 +488,11 @@ grid-template-columns:1fr;
 
 .brand{
 flex-direction:column;
-align-items:flex-start;
-}
-
-.brand-right{
-text-align:left;
 }
 
 th,td{
 font-size:13px;
 padding:12px 8px;
-}
-
-.grand-total{
-font-size:20px;
 }
 }
 
@@ -411,7 +503,7 @@ font-size:20px;
 
 <div class="bill">
 
-<!-- ================= HEADER ================= -->
+<!-- HEADER -->
 
 <div class="bill-header">
 
@@ -428,7 +520,9 @@ Restaurant Luxury
 </h1>
 
 <p>
+
 Fine Dining • Premium Experience
+
 </p>
 
 </div>
@@ -437,15 +531,7 @@ Fine Dining • Premium Experience
 
 <div class="invoice-id">
 
-<?php if(isset($_GET['ids'])): ?>
-
-Hóa đơn thanh toán tổng
-
-<?php else: ?>
-
-Hóa đơn #<?= $id ?>
-
-<?php endif; ?>
+HÓA ĐƠN THANH TOÁN
 
 </div>
 
@@ -464,7 +550,7 @@ strtotime($order['NgayGio'])
 
 </div>
 
-<!-- ================= INFO ================= -->
+<!-- INFO -->
 
 <div class="info-box">
 
@@ -530,7 +616,7 @@ Tiền mặt
 
 </div>
 
-<!-- ================= TABLE ================= -->
+<!-- TABLE -->
 
 <div class="table-wrap">
 
@@ -544,6 +630,7 @@ Tiền mặt
 <th>Tên món</th>
 <th>SL</th>
 <th>Đơn giá</th>
+<th>Trạng thái</th>
 <th>Thành tiền</th>
 
 </tr>
@@ -556,46 +643,76 @@ Tiền mặt
 
 $stt = 1;
 
-while($item = $details->fetch_assoc()):
-
-if(
-isset($item['TrangThai'])
-&&
-$item['TrangThai'] != 'Hoàn thành'
-){
-continue;
-}
+foreach($details as $item):
 
 $thanhtien =
-$item['SoLuong'] * $item['DonGia'];
-
-$total += $thanhtien;
+$item['SoLuong']
+*
+$item['DonGia'];
 
 ?>
 
 <tr>
 
-<td><?= $stt++ ?></td>
+<td>
+
+<?= $stt++ ?>
+
+</td>
 
 <td class="food-name">
+
 <?= $item['TenMonAn'] ?>
+
 </td>
 
 <td>
+
 <?= $item['SoLuong'] ?>
+
 </td>
 
 <td>
-<?= number_format($item['DonGia']) ?> đ
+
+<?= number_format(
+$item['DonGia']
+) ?> đ
+
+</td>
+
+<td>
+
+<?php if($item['StatusBep'] == 0): ?>
+
+<span class="processing">
+
+Đang làm
+
+</span>
+
+<?php else: ?>
+
+<span class="done">
+
+Hoàn thành
+
+</span>
+
+<?php endif; ?>
+
 </td>
 
 <td class="price">
-<?= number_format($thanhtien) ?> đ
+
+<?= number_format(
+$thanhtien
+) ?> đ
+
 </td>
 
 </tr>
 
-<?php endwhile; ?>
+<?php endforeach; ?>
 
 </tbody>
 
@@ -603,17 +720,7 @@ $total += $thanhtien;
 
 </div>
 
-<!-- ================= TOTAL ================= -->
-
-<?php
-
-$vat =
-($total * $vatPercent) / 100;
-
-$grandTotal =
-$total + $vat;
-
-?>
+<!-- TOTAL -->
 
 <div class="total-box">
 
@@ -624,7 +731,9 @@ $total + $vat;
 <span>Tạm tính</span>
 
 <span>
+
 <?= number_format($total) ?> đ
+
 </span>
 
 </div>
@@ -632,11 +741,15 @@ $total + $vat;
 <div class="total-line">
 
 <span>
+
 VAT (<?= $vatPercent ?>%)
+
 </span>
 
 <span>
+
 <?= number_format($vat) ?> đ
+
 </span>
 
 </div>
@@ -646,7 +759,9 @@ VAT (<?= $vatPercent ?>%)
 <span>Tổng cộng</span>
 
 <span>
+
 <?= number_format($grandTotal) ?> đ
+
 </span>
 
 </div>
@@ -655,11 +770,12 @@ VAT (<?= $vatPercent ?>%)
 
 </div>
 
-<!-- ================= BUTTON ================= -->
+<!-- BUTTON -->
 
 <div class="action">
 
-<button class="print-btn"
+<button
+class="print-btn"
 onclick="window.print()">
 
 <i class="fa-solid fa-print"></i>
@@ -670,7 +786,7 @@ In hóa đơn
 
 </div>
 
-<!-- ================= FOOTER ================= -->
+<!-- FOOTER -->
 
 <div class="footer">
 
@@ -682,3 +798,4 @@ Cảm ơn quý khách đã sử dụng dịch vụ ❤️
 
 </body>
 </html>
+

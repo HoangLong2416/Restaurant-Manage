@@ -33,42 +33,14 @@ while($row = $result->fetch_assoc()){
 
     while($i = $ct->fetch_assoc()){
 
-        $status = 0;
+        $items[] = [
 
-// tìm trạng thái trong phieubep
+            "name"  => $i['TenMonAn'],
 
-$getPB = $conn->query("
+            "qty"   => $i['SoLuong'],
 
-    SELECT TrangThai
-
-    FROM phieubep
-
-    WHERE idDonHang = {$row['id']}
-
-    ORDER BY id DESC
-
-    LIMIT 1
-");
-
-if($getPB && $getPB->num_rows > 0){
-
-    $pb =
-    $getPB->fetch_assoc();
-
-    $status =
-    (int)$pb['TrangThai'];
-}
-
-$items[] = [
-
-    "name"   => $i['TenMonAn'],
-
-    "qty"    => $i['SoLuong'],
-
-    "price"  => $i['DonGia'],
-
-    "status" => $status
-];
+            "price" => $i['DonGia']
+        ];
     }
 
     $orders[] = [
@@ -630,25 +602,12 @@ data-price="<?= $it['price'] ?>">
 
 <td>
 
-<?php if($it['status'] == 0): ?>
-
 <span style='
-color:#92400e;
+color:#16a34a;
 font-weight:bold;
 '>
-Đang làm
+Đã lưu
 </span>
-
-<?php else: ?>
-
-<span style='
-color:#15803d;
-font-weight:bold;
-'>
-Hoàn thành
-</span>
-
-<?php endif; ?>
 
 </td>
 
@@ -976,52 +935,34 @@ document.getElementById(
 
 function printCurrentBill(){
 
-if(!currentOrderId){
+    if(!currentOrderId){
 
-alert("Chọn đơn hàng trước");
+        alert("Chọn đơn hàng trước");
 
-return;
-}
+        return;
+    }
 
-let currentRow = document.querySelector(
-`#orderTable tr[data-id='${currentOrderId}']`
-);
+    let currentRow = document.querySelector(
+        `#orderTable tr[data-id='${currentOrderId}']`
+    );
 
-let tableName =
-currentRow.children[2].innerText.trim();
+    // kiểm tra thanh toán
+    if(
+        currentRow.dataset.paid !== "paid"
+    ){
 
-let sameTableIds = [];
+        alert("Hóa đơn chưa thanh toán!");
 
-document.querySelectorAll(
-"#orderTable tr.order-row"
-).forEach(r=>{
+        return;
+    }
 
-let tb =
-r.children[2].innerText.trim();
+    window.open(
 
-if(
-tb === tableName &&
-r.dataset.paid === "paid"
-){
+        "print_bill.php?id=" +
+        currentOrderId,
 
-sameTableIds.push(r.dataset.id);
-
-}
-
-});
-
-if(sameTableIds.length === 0){
-
-alert("Không có hóa đơn đã thanh toán");
-
-return;
-}
-
-window.open(
-"print_bill.php?ids=" +
-sameTableIds.join(","),
-"_blank"
-);
+        "_blank"
+    );
 }
 
 </script>
