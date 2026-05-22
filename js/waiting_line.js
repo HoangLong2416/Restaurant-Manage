@@ -1,95 +1,128 @@
 console.log("JS LOADED");
+
 // ================= INIT =================
-let currentFilter = 'all';
 
-// chạy sau khi DOM load
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener(
+"DOMContentLoaded",
 
-    // 📅 mặc định hôm nay
-    document.getElementById("dateFilter").value =
-    new Date().toISOString().split('T')[0];
-
-    updateClock();
-    setInterval(updateClock, 1000);
+function () {
 
     // mặc định hôm nay
-    document.getElementById("dateFilter").value =
-    new Date().toISOString().split('T')[0];
+    document.getElementById(
+        "dateFilter"
+    ).value =
+    new Date()
+    .toISOString()
+    .split('T')[0];
 
+    updateClock();
+
+    setInterval(
+        updateClock,
+        1000
+    );
+
+    // load lần đầu
     loadOrders();
 
-    /* AUTO REFRESH */
-
-    setInterval(()=>{
-
-    const selectedDate =
-    document.getElementById("dateFilter").value;
-
-    const statusFilter =
-    document.getElementById("statusFilter").value;
-
-    // chỉ realtime khi chưa lọc
-    if(
-        selectedDate === '' &&
-        statusFilter === 'all'
-    ){
+    // realtime
+    setInterval(() => {
 
         loadOrders();
-    }
 
-},3000);
-
+    }, 3000);
 });
 
-
 // ================= CLOCK =================
+
 function updateClock() {
-    const now = new Date();
 
-    const day = now.toLocaleDateString('en-US', { weekday: 'short' });
-    const time = now.toLocaleTimeString('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-    });
+    const now =
+    new Date();
 
-    const el = document.getElementById('live-time');
+    const day =
+    now.toLocaleDateString(
+        'en-US',
+        {
+            weekday: 'short'
+        }
+    );
+
+    const time =
+    now.toLocaleTimeString(
+        'vi-VN',
+        {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        }
+    );
+
+    const el =
+    document.getElementById(
+        'live-time'
+    );
+
     if (el) {
-        el.innerText = `${day} ${time}`;
+
+        el.innerText =
+        `${day} ${time}`;
     }
 }
 
+// ================= FILTER BUTTON =================
 
-// ================= FILTER =================
-function setFilter(status, el) {
+function setStatusFilter(
+    value,
+    el
+){
 
-    currentFilter = (status === 'all') ? 'all' : Number(status);
+    // sync select
+    document.getElementById(
+        "statusFilter"
+    ).value = value;
 
-    document.querySelectorAll('.filter-bar button')
-        .forEach(btn => btn.classList.remove('active'));
+    // active button
+    document.querySelectorAll(
+        '.filter-bar button'
+    )
 
-    if (el) el.classList.add('active');
+    .forEach(btn => {
+
+        btn.classList.remove(
+            'active'
+        );
+    });
+
+    if(el){
+
+        el.classList.add(
+            'active'
+        );
+    }
 
     loadOrders();
 }
 
-
 // ================= LOAD ORDERS =================
+
 function loadOrders() {
 
-    // 📅 lấy ngày
+    // date
     const date =
-    document.getElementById("dateFilter").value;
+    document.getElementById(
+        "dateFilter"
+    ).value;
 
-    // 📦 lấy trạng thái
+    // status
     const statusFilter =
-    document.getElementById("statusFilter").value;
+    document.getElementById(
+        "statusFilter"
+    ).value;
 
-    // 🔥 build URL
+    // build URL
     const url =
     `get_phieubep.php?date=${date}&status=${statusFilter}`;
-
-    console.log(url);
 
     fetch(url)
 
@@ -97,59 +130,69 @@ function loadOrders() {
 
     .then(data => {
 
-        console.log("DATA:", data);
-
         const container =
-        document.getElementById('orders');
+        document.getElementById(
+            'orders'
+        );
 
-        if (!data || data.length === 0) {
+        // không có đơn
+        if (
+            !data ||
+            data.length === 0
+        ) {
 
             container.innerHTML =
-            `<p style="text-align:center">
+            `
+            <p style="text-align:center">
                 Không có đơn
-            </p>`;
+            </p>
+            `;
 
             return;
         }
 
         let html = '';
-        let hasData = false;
 
         data.forEach(order => {
 
             const status =
-            Number(order.TrangThai);
+            Number(
+                order.TrangThai
+            );
 
-            // FILTER BUTTON TOP
-            if (
-                currentFilter !== 'all'
-                &&
-                status !== currentFilter
-            ) return;
-
-            hasData = true;
-
-            // CARD CLASS
+            // class
             let cardClass = '';
 
-            if (status == 0)
-            cardClass = 'processing';
+            if(status === 0){
 
-            else if (status == 1)
-            cardClass = 'done';
+                cardClass =
+                'processing';
+            }
+
+            else if(status === 1){
+
+                cardClass =
+                'done';
+            }
 
             html += `
-                <div class="card ${cardClass}">
+
+<div class="card ${cardClass}">
 
     <div class="card-header">
 
         <h3>
+
             🧾 Đơn #${order.idDonHang}
+
             - Bàn ${order.idBan}
+
         </h3>
 
         <span class="order-time">
-        ${order.GioGui || '--:--'}
+
+            ${order.GioGui || '--:--'}
+
         </span>
 
     </div>
@@ -157,69 +200,72 @@ function loadOrders() {
     <hr>
 
     <div class="item-list">
+
+        <pre class="ticket-text">
+
+${order.NoiDung}
+
+        </pre>
+
+    </div>
 `;
+
+            // button DONE
+            if(status === 0){
+
+                html += `
+
+<button
+class="btn btn-done"
+
+data-table="${order.idBan}"
+
+onclick="
+updateStatus(
+${order.id},
+1,
+this
+)
+">
+
+HOÀN THÀNH
+
+</button>
+`;
+            }
 
             html += `
 
-<div class="item-list">
-
-<pre class="ticket-text">
-${order.NoiDung}
-</pre>
-
 </div>
-
 `;
-
-            html += `</div>`;
-
-            // BUTTON
-
-if(status === 0){
-
-    html += `
-
-    <button
-    class="btn btn-done"
-
-    data-table="${order.idBan}"
-
-    data-order="${order.idDonHang}"
-
-    onclick="updateStatus(${order.id},1,this)">
-
-    HOÀN THÀNH
-
-    </button>
-    `;
-}
-
-            html += `</div>`;
         });
 
         container.innerHTML =
-        hasData
-        ? html
-        : `
-        <p style="text-align:center">
-            Không có đơn phù hợp
-        </p>`;
+        html;
     })
 
     .catch(err => {
 
         console.error(
-        "❌ Lỗi loadOrders:",
-        err
+            "❌ Lỗi loadOrders:",
+            err
         );
     });
 }
 
-
 // ================= UPDATE STATUS =================
-function updateStatus(id, status, btn){
 
-    console.log("CLICK:", id, status);
+function updateStatus(
+    id,
+    status,
+    btn
+){
+
+    console.log(
+        "CLICK:",
+        id,
+        status
+    );
 
     // loading
     if(btn){
@@ -230,38 +276,54 @@ function updateStatus(id, status, btn){
         "ĐANG XỬ LÝ...";
     }
 
-    fetch('update_status.php', {
+    fetch(
+        'update_status.php',
+        {
 
-        method: 'POST',
+            method: 'POST',
 
-        headers: {
-            'Content-Type':
-            'application/x-www-form-urlencoded'
-        },
+            headers: {
+                'Content-Type':
+                'application/x-www-form-urlencoded'
+            },
 
-        body:
-        `id=${id}&status=${status}`
-    })
+            body:
+            `id=${id}&status=${status}`
+        }
+    )
 
     .then(res => res.text())
 
     .then(data => {
 
+        console.log(
+            "SERVER:",
+            data
+        );
 
-        console.log("SERVER:", data);
-        //báo cho bếp
-        showToast("Món đã hoàn thành!");
+        // toast kitchen
+        showToast(
+            "Món đã hoàn thành!"
+        );
 
         // báo cho tables
         localStorage.setItem(
-
             "tableDone",
-
             btn.dataset.table
         );
 
+        // toast tables
+        localStorage.setItem(
+            "doneToast",
+            `Bàn ${btn.dataset.table} đã hoàn thành món`
+        );
+
         // hiệu ứng done
-        if(status === 1 && btn){
+        if(
+            status === 1
+            &&
+            btn
+        ){
 
             btn.innerText =
             "ĐÃ XONG";
@@ -271,11 +333,11 @@ function updateStatus(id, status, btn){
         }
 
         // reload
-        setTimeout(()=>{
+        setTimeout(() => {
 
             loadOrders();
 
-        },500);
+        }, 500);
     })
 
     .catch(err => {
@@ -326,14 +388,15 @@ function showToast(message){
         "show"
     );
 
-    setTimeout(()=>{
+    setTimeout(() => {
 
         toast.classList.remove(
             "show"
         );
 
-    },2500);
+    }, 2500);
 }
 
-// 👇 QUAN TRỌNG
-window.updateStatus = updateStatus;
+// global
+window.updateStatus =
+updateStatus;

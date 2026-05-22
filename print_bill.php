@@ -1,4 +1,3 @@
-
 <?php
 
 require_once 'config/connect.php';
@@ -9,210 +8,107 @@ date_default_timezone_set("Asia/Ho_Chi_Minh");
    VALIDATE
 ========================= */
 
-if(
-!isset($_GET['id'])
-&&
-!isset($_GET['ids'])
-){
+if(!isset($_GET['id'])){
+
     die("Không tìm thấy hóa đơn");
 }
 
-/* =========================
-   INIT
-========================= */
+$id =
+intval($_GET['id']);
 
-$total = 0;
-$vatPercent = 10;
+if($id <= 0){
 
-$order = null;
-$details = [];
-
-$orderIds = [];
-
-/* =========================
-   NHIỀU BILL
-========================= */
-
-if(isset($_GET['ids'])){
-
-    $ids =
-    explode(",", $_GET['ids']);
-
-    $ids =
-    array_map(
-        'intval',
-        $ids
-    );
-
-    $where =
-    implode(",", $ids);
-
-    // =========================
-    // CHỈ LẤY BILL ĐÃ THANH TOÁN
-    // =========================
-
-    $orders = $conn->query("
-
-        SELECT *
-
-        FROM donhang
-
-        WHERE id IN($where)
-
-        AND DaThanhToan = 1
-
-        ORDER BY NgayGio ASC
-    ");
-
-    if(!$orders || $orders->num_rows == 0){
-
-        die("Không có hóa đơn hợp lệ");
-    }
-
-    $tableNames = [];
-
-    $latestTime = '';
-
-    while($o = $orders->fetch_assoc()){
-
-        $orderIds[] =
-        $o['id'];
-
-        $tableNames[] =
-        "Bàn ".$o['idBan'];
-
-        $latestTime =
-        $o['NgayGio'];
-
-        $total +=
-        (float)$o['TongTien'];
-    }
-
-    $order = [
-
-        'idBan' =>
-        implode(", ", array_unique($tableNames)),
-
-        'NgayGio' =>
-        $latestTime
-    ];
+    die("ID không hợp lệ");
 }
 
 /* =========================
-   1 BILL
+   LOAD ORDER
 ========================= */
 
-else{
+$getOrder = $conn->query("
 
-    $id =
-    intval($_GET['id']);
+    SELECT
+        id,
+        idBan,
+        TongTien,
+        DaThanhToan,
+        NgayGio
 
-    $getOrder =
-    $conn->query("
+    FROM donhang
 
-        SELECT *
+    WHERE id = $id
 
-        FROM donhang
+    LIMIT 1
+");
 
-        WHERE id = $id
-    ");
-
-    if(
+if(
     !$getOrder
     ||
     $getOrder->num_rows == 0
-    ){
-        die("Hóa đơn không tồn tại");
-    }
+){
 
-    $o =
-    $getOrder->fetch_assoc();
+    die("Hóa đơn không tồn tại");
+}
 
-    // chỉ cho in bill đã thanh toán
+$order =
+$getOrder->fetch_assoc();
 
-    if($o['DaThanhToan'] != 1){
+/* =========================
+   VERIFY PAID
+========================= */
 
-        die("Hóa đơn chưa thanh toán");
-    }
+if((int)$order['DaThanhToan'] !== 1){
 
-    $orderIds[] =
-    $o['id'];
-
-    $order = $o;
-
-    $order['idBan'] =
-    "Bàn ".$order['idBan'];
-
-    $total =
-    (float)$order['TongTien'];
+    die("Hóa đơn chưa thanh toán");
 }
 
 /* =========================
    LOAD ITEMS
 ========================= */
 
-$whereIds =
-implode(",", $orderIds);
-
 $getItems = $conn->query("
 
-    SELECT *
+    SELECT
+
+        TenMonAn,
+        SoLuong,
+        DonGia,
+        TrangThai
 
     FROM chitietdonhang
 
-    WHERE idDonHang IN($whereIds)
+    WHERE idDonHang = $id
 ");
 
 /* =========================
    ITEMS
 ========================= */
 
+$details = [];
+
 while($item =
 $getItems->fetch_assoc()){
 
-    $status = 0;
+    $item['SoLuong'] =
+    (int)$item['SoLuong'];
 
-    // =========================
-    // LẤY STATUS TỪ PHIEUBEP
-    // =========================
+    $item['DonGia'] =
+    (int)$item['DonGia'];
 
-    $getPB = $conn->query("
+    $item['TrangThai'] =
+    (int)$item['TrangThai'];
 
-        SELECT TrangThai
-
-        FROM phieubep
-
-        WHERE idDonHang =
-        {$item['idDonHang']}
-
-        ORDER BY id DESC
-
-        LIMIT 1
-    ");
-
-    if(
-    $getPB
-    &&
-    $getPB->num_rows > 0
-    ){
-
-        $pb =
-        $getPB->fetch_assoc();
-
-        $status =
-        (int)$pb['TrangThai'];
-    }
-
-    $item['StatusBep'] =
-    $status;
-
-    $details[] =
-    $item;
+    $details[] = $item;
 }
 
 /* =========================
-   VAT
+   TOTAL
 ========================= */
+
+$total =
+(float)$order['TongTien'];
+
+$vatPercent = 10;
 
 $vat =
 ($total * $vatPercent) / 100;
@@ -233,9 +129,7 @@ $total + $vat;
 content="width=device-width, initial-scale=1.0">
 
 <title>
-
 Hóa đơn thanh toán
-
 </title>
 
 <link rel="stylesheet"
@@ -497,6 +391,7 @@ padding:12px 8px;
 }
 
 </style>
+
 </head>
 
 <body>
@@ -568,7 +463,7 @@ Thông tin bàn
 
 <b>Số bàn:</b>
 
-<?= $order['idBan'] ?>
+Bàn <?= $order['idBan'] ?>
 
 </p>
 
@@ -682,7 +577,7 @@ $item['DonGia']
 
 <td>
 
-<?php if($item['StatusBep'] == 0): ?>
+<?php if($item['TrangThai'] == 0): ?>
 
 <span class="processing">
 
@@ -798,4 +693,3 @@ Cảm ơn quý khách đã sử dụng dịch vụ ❤️
 
 </body>
 </html>
-

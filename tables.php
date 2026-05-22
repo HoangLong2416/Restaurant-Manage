@@ -480,51 +480,91 @@ if(tableDone == id){
 
 function saveInfo(){
 
-    let name = document.getElementById("customerName").value;
-    let people = document.getElementById("people").value;
-    let note = document.getElementById("note").value;
+    let name =
+    document.getElementById(
+        "customerName"
+    ).value;
 
-    // lưu DB
+    let people =
+    document.getElementById(
+        "people"
+    ).value;
+
+    let note =
+    document.getElementById(
+        "note"
+    ).value;
+
     fetch('update_table.php', {
+
         method: 'POST',
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: `id=${currentTable}&status=1`
+
+        headers: {
+            'Content-Type':
+            'application/x-www-form-urlencoded'
+        },
+
+        body:
+        `id=${currentTable}&status=1`
+
+    })
+
+    .then(()=>{
+
+        localStorage.setItem(
+            "name_"+currentTable,
+            name
+        );
+
+        localStorage.setItem(
+            "people_"+currentTable,
+            people
+        );
+
+        localStorage.setItem(
+            "note_"+currentTable,
+            note
+        );
+
+        updateTables();
+
+        loadTableStatus();
+
+        document.getElementById(
+            "modal"
+        ).style.display = "none";
     });
-
-    // (giữ localStorage nếu bạn muốn)
-    localStorage.setItem("name_"+currentTable, name);
-    localStorage.setItem("people_"+currentTable, people);
-    localStorage.setItem("note_"+currentTable, note);
-
-    // cập nhật UI
-    updateTables();
-    loadTableStatus();
-
-    document.getElementById("modal").style.display="none";
 }
 
 /* UPDATE UI */
 function updateTables(){
+
     for(let i=1;i<=10;i++){
-        let table = document.getElementById("table-"+i);
-        let name = localStorage.getItem("name_"+i);
-        let note = localStorage.getItem("note_"+i);
-        let people = localStorage.getItem("people_"+i);
 
-        table.className = "card table-card";
+        let table =
+        document.getElementById(
+            "table-"+i
+        );
 
-  let ordered = localStorage.getItem(
-    "ordered_"+i
-);
+        let note =
+        localStorage.getItem(
+            "note_"+i
+        );
 
-if(ordered){
-    table.classList.add("done");
-}
-else if(name){
-    table.classList.add("has-data");
-}
-        document.getElementById("note-"+i).innerText =
-    (note || "") + (people ? " - " + people + " người" : "");
+        let people =
+        localStorage.getItem(
+            "people_"+i
+        );
+
+        document.getElementById(
+            "note-"+i
+        ).innerText =
+
+        (note || "") +
+
+        (people
+        ? " - " + people + " người"
+        : "");
     }
 }
 
@@ -535,8 +575,6 @@ window.onload = function(){
 
     loadTableStatus();
 
-    // tự mở lại bàn vừa order
-
     const lastTable =
     localStorage.getItem(
         "lastTable"
@@ -545,9 +583,13 @@ window.onload = function(){
     if(lastTable){
 
         currentTable =
-        lastTable;
+        parseInt(lastTable);
 
-        openModal(lastTable);
+        showOrders(currentTable);
+
+        localStorage.removeItem(
+            "lastTable"
+        );
     }
 };
 /* CLOSE MODAL */
@@ -557,11 +599,6 @@ window.onclick = function(e){
     }
 }
 function goMenu(){
-
-    localStorage.setItem(
-        "ordered_"+currentTable,
-        "1"
-    );
 
     let name = localStorage.getItem(
         "name_"+currentTable
@@ -573,12 +610,6 @@ function goMenu(){
 
         return;
     }
-
-    // đổi bàn sang màu xanh
-    localStorage.setItem(
-        "ordered_"+currentTable,
-        "1"
-    );
 
     // lưu bàn vừa order
     localStorage.setItem(
@@ -595,84 +626,99 @@ function goMenu(){
 function loadTableStatus() {
 
     fetch('get_tables_status.php')
+
     .then(res => res.json())
+
     .then(data => {
 
-        console.log("TABLE DATA:", data); // debug
+        // reset toàn bộ
+        for(let i = 1; i <= 10; i++){
 
-        for (let i = 1; i <= 10; i++) {
+            let table =
+            document.getElementById(
+                "table-" + i
+            );
 
-            let table = document.getElementById("table-" + i);
-            if (!table) continue;
+            if(!table) continue;
 
-            // reset
-            table.className = "card table-card";
-
-            // FIX: tránh undefined gây mất màu
-            let status = data[i] !== undefined ? Number(data[i]) : 0;
-
-            // 0: trống
-            // 1: có khách
-            // 2: đang làm
-
-            let name = localStorage.getItem("name_"+i);
-            if (name && status !== 2) {
-                table.classList.add("has-data");
-            }
-let ordered = localStorage.getItem(
-    "ordered_" + i
-);
-
-            if (ordered) {
-
-                table.classList.add("done");
-
-            }
-            else if (status === 1) {
-
-                table.classList.add("has-data");
-
-            }
-            else if (status === 2) {
-
-                table.classList.add("processing");
-
-            }
-            
-        }
-        // =======================
-// HIỆN CHUÔNG
-// =======================
-
-const tableDone =
-localStorage.getItem(
-    "tableDone"
-);
-
-if(tableDone){
-
-    const bellCard =
-    document.querySelector(
-        `.table-card[data-id='${tableDone}']`
-    );
-
-    if(bellCard){
-
-        const bell =
-        bellCard.querySelector(
-            ".done-bell"
-        );
-
-        if(bell){
-
-            bell.classList.add(
-                "show"
+            table.classList.remove(
+                "has-data",
+                "processing"
             );
         }
-    }
-}
+
+        // add màu theo DB
+        data.forEach(item => {
+
+            let table =
+            document.getElementById(
+                "table-" + item.id
+            );
+
+            if(!table) return;
+
+            let status =
+            parseInt(item.TrangThai);
+
+            // 0 = xám
+            // 1 = vàng
+            // 2 = xanh
+
+            if(status === 1){
+
+                table.classList.add(
+                    "has-data"
+                );
+            }
+
+            else if(status === 2){
+
+                table.classList.add(
+                    "processing"
+                );
+            }
+        });
+
+        // =======================
+        // HIỆN CHUÔNG
+        // =======================
+
+        const tableDone =
+        localStorage.getItem(
+            "tableDone"
+        );
+
+        if(tableDone){
+
+            const bellCard =
+            document.querySelector(
+                `.table-card[data-id='${tableDone}']`
+            );
+
+            if(bellCard){
+
+                const bell =
+                bellCard.querySelector(
+                    ".done-bell"
+                );
+
+                if(bell){
+
+                    bell.classList.add(
+                        "show"
+                    );
+                }
+            }
+        }
+
     })
-    .catch(err => console.error("Lỗi load table:", err));
+
+    .catch(err =>
+        console.error(
+            "Lỗi load table:",
+            err
+        )
+    );
 }
 
 // chạy lần đầu
@@ -687,11 +733,28 @@ function showOrders(tableId){
 
     // Lấy từ API database thay vì localStorage
     fetch('get_orders.php')
+
     .then(res => res.json())
-    .then(allOrders => {
-        
-        // Filter chỉ lấy order của bàn này
-        let tableOrders = allOrders.filter(order => order.idBan == tableId);
+
+    .then(data => {
+
+    console.log("ALL ORDERS:", data);
+
+    // đảm bảo luôn là array
+    let allOrders = Array.isArray(data)
+    ? data
+    : [];
+
+    // Filter chỉ lấy order của bàn này
+    let tableOrders =
+    allOrders.filter(
+        order => order.idBan == tableId
+    );
+
+    console.log(
+        "showOrders(" + tableId + "):",
+        tableOrders
+    );
         
         console.log("showOrders(" + tableId + "):", tableOrders); // DEBUG
 
@@ -1103,9 +1166,6 @@ function finishTable(tableId) {
             localStorage.removeItem("name_" + tableId);
             localStorage.removeItem("people_" + tableId);
             localStorage.removeItem("note_" + tableId);
-            localStorage.removeItem(
-                "ordered_" + tableId
-            );
 
             // Refresh UI
             updateTables();

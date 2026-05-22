@@ -8,10 +8,12 @@ header('Content-Type: application/json');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $tableId =
-    $_POST['table_id'] ?? null;
+    isset($_POST['table_id'])
+    ? (int)$_POST['table_id']
+    : 0;
 
     // VALIDATE
-    if (!$tableId) {
+    if ($tableId <= 0){
 
         echo json_encode([
             'status' => 'error',

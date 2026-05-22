@@ -35,9 +35,26 @@ require_once 'config/connect.php';
 <div class="filter-bar">
     <div class="filter-bar-inner">
 
-        <button type="button" class="all-btn active" onclick="setFilter('all', this)">All</button>
-        <button type="button" class="processing-btn" onclick="setFilter(0, this)"> Processing </button>
-        <button type="button" class="done-btn" onclick="setFilter(1, this)">Done</button>
+        <button
+        type="button"
+        class="all-btn active"
+        onclick="setStatusFilter('all', this)">
+        All
+        </button>
+
+        <button
+        type="button"
+        class="processing-btn"
+        onclick="setStatusFilter('0', this)">
+        Processing
+        </button>
+
+        <button
+        type="button"
+        class="done-btn"
+        onclick="setStatusFilter('1', this)">
+        Done
+        </button>
 
     </div>
 </div>

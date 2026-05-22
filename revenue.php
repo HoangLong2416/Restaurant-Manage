@@ -13,8 +13,12 @@ require_once 'config/connect.php';
 
 $result = $conn->query("
 
-    SELECT *
-
+    SELECT
+    id,
+    idBan,
+    TongTien,
+    DaThanhToan,
+    NgayGio
     FROM donhang
 
     ORDER BY NgayGio DESC
@@ -27,40 +31,19 @@ while($row = $result->fetch_assoc()){
     $items = [];
 
     $ct = $conn->query("
-        SELECT * FROM chitietdonhang
+        SELECT
+        TenMonAn,
+        SoLuong,
+        DonGia,
+        TrangThai
+        FROM chitietdonhang
         WHERE idDonHang = {$row['id']}
     ");
 
     while($i = $ct->fetch_assoc()){
 
-    $status = 0;
-
-    // lấy trạng thái từ phieubep
-
-    $getPB = $conn->query("
-
-        SELECT TrangThai
-
-        FROM phieubep
-
-        WHERE idDonHang = {$row['id']}
-
-        ORDER BY id DESC
-
-        LIMIT 1
-    ");
-
-    if(
-        $getPB &&
-        $getPB->num_rows > 0
-    ){
-
-        $pb =
-        $getPB->fetch_assoc();
-
-        $status =
-        (int)$pb['TrangThai'];
-    }
+    // lấy trạng thái từ chitietdonhang.TrangThai
+    $status = (int)$i['TrangThai'];
 
     $items[] = [
 
@@ -708,12 +691,19 @@ r.style.display = show ? "" : "none";
 let currentOrderId = null;
 
 function showDetail(id){
+    // realtime detail
+setInterval(() => {
+
+    if(currentOrderId){
+
+        showDetail(currentOrderId);
+    }
+
+}, 2000);
 
 currentOrderId = id;
 
 let html = "";
-
-let total = 0;
 
 let stt = 1;
 
@@ -830,8 +820,6 @@ r.querySelector(".price")
 let thanhTien =
 qty * price;
 
-total += thanhTien;
-
 let statusText =
 r.children[4].innerText.trim();
 
@@ -847,16 +835,28 @@ if(
     <span style="
     background:#fef3c7;
     color:#92400e;
-    padding:6px 12px;
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    min-width:90px;
+    height:34px;
+
+    padding:0 14px;
+
     border-radius:20px;
+
     font-size:12px;
     font-weight:bold;
-    ">
+
+    white-space:nowrap;
+">
 
     Đang làm
 
-    </span>
-    `;
+</span>
+`;
 }
 
 // done
@@ -962,7 +962,15 @@ color:#dc2626;
 font-size:18px;
 ">
 
-${total.toLocaleString()} đ
+${
+Number(
+document.querySelector(
+`#orderTable tr[data-id='${id}'] .total`
+)
+.innerText
+.replace(/[^\d]/g,'')
+).toLocaleString()
+} đ
 
 </div>
 

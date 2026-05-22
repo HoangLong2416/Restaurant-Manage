@@ -74,17 +74,25 @@ function sendOrder() {
 
         showToast("Đã gửi món xuống bếp!");
 
-        setTimeout(() => {
+    setTimeout(() => {
 
-            sessionStorage.setItem(
-                "orderSuccess",
-                "1"
-            );
+    // toast success
+    sessionStorage.setItem(
+        "orderSuccess",
+        "1"
+    );
 
-            window.location.href =
-            "tables.php";
+    // lưu bàn vừa order
+    localStorage.setItem(
+        "lastTable",
+        TABLE_ID
+    );
 
-        }, 800);
+    // quay lại tables
+    window.location.href =
+    "tables.php";
+
+}, 800);
     });
 }
 

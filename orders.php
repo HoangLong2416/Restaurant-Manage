@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $check = $conn->query("
 
-    SELECT id, TrangThai
+    SELECT id
 
     FROM donhang
 
@@ -122,25 +122,6 @@ if($check->num_rows > 0){
 
     $order_id =
     $old['id'];
-
-    $oldStatus =
-    (int)$old['TrangThai'];
-
-    // nếu đã hoàn thành
-    // mà gọi thêm món
-    // thì quay lại processing
-
-    if($oldStatus == 1){
-
-        $conn->query("
-
-            UPDATE donhang
-
-            SET TrangThai = 0
-
-            WHERE id = $order_id
-        ");
-    }
 }
 
 // =======================
@@ -154,7 +135,6 @@ else{
         INSERT INTO donhang
         (
             idBan,
-            TrangThai,
             NgayGio,
             TongTien,
             DaThanhToan 
@@ -163,7 +143,6 @@ else{
         VALUES
         (
             $table,
-            0,
             NOW(),
             0,
             0
@@ -193,46 +172,9 @@ $getTotal->fetch_assoc();
 $tongTien =
 (float)$rowTotal['TongTien'];
 
-        foreach ($_SESSION['cart'] as $item) {
-
-            $sub = $item['price'] * $item['qty'];
-            $tongTien += $sub;
-
-            $name = $conn->real_escape_string($item['name']);
-
-            $conn->query("
-
-    INSERT INTO chitietdonhang
-
-    (
-        idDonHang,
-        TenMonAn,
-        SoLuong,
-        DonGia,
-        TrangThai
-    )
-
-    VALUES
-    (
-        $order_id,
-        '$name',
-        {$item['qty']},
-        {$item['price']},
-        0
-    )
-");
-        }
-
-        $conn->query("
-            UPDATE donhang
-            SET
-            TongTien = $tongTien,
-            NgayGio = NOW()
-            WHERE id = $order_id
-        ");
-
-        //thêm mới
-// TẠO PHIẾU BẾp
+        // =======================
+// TẠO NỘI DUNG PHIẾU BẾP
+// =======================
 
 $noiDung = "";
 
@@ -249,6 +191,11 @@ $noiDung =
 $conn->real_escape_string(
     $noiDung
 );
+
+
+// =======================
+// TẠO PHIẾU BẾP
+// =======================
 
 $conn->query("
 
@@ -269,6 +216,86 @@ $conn->query("
         NOW(),
         0
     )
+");
+
+
+// =======================
+// LẤY ID PHIẾU BẾP
+// =======================
+
+$phieu_id = $conn->insert_id;
+
+
+// =======================
+// INSERT CHI TIẾT ĐƠN
+// =======================
+
+foreach ($_SESSION['cart'] as $item) {
+
+    $sub = $item['price'] * $item['qty'];
+
+    $tongTien += $sub;
+
+    $name =
+    $conn->real_escape_string(
+        $item['name']
+    );
+
+    $qty =
+    (int)$item['qty'];
+
+    $price =
+    (int)$item['price'];
+
+    $conn->query("
+
+        INSERT INTO chitietdonhang
+        (
+            idDonHang,
+            idPhieuBep,
+            TenMonAn,
+            SoLuong,
+            DonGia,
+            TrangThai
+        )
+
+        VALUES
+        (
+            $order_id,
+            $phieu_id,
+            '$name',
+            $qty,
+            $price,
+            0
+        )
+    ");
+}
+
+
+// =======================
+// UPDATE TỔNG TIỀN
+// =======================
+
+$conn->query("
+
+    UPDATE donhang
+
+    SET
+    TongTien = $tongTien,
+    NgayGio = NOW()
+
+    WHERE id = $order_id
+");
+
+// UPDATE BÀN XANH
+
+$conn->query("
+
+    UPDATE ban
+
+    SET TrangThai = 2
+
+    WHERE id = $table
 ");
 
         $_SESSION['cart'] = [];
