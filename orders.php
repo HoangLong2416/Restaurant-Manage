@@ -201,15 +201,26 @@ $tongTien =
             $name = $conn->real_escape_string($item['name']);
 
             $conn->query("
-                INSERT INTO chitietdonhang 
-                (idDonHang, TenMonAn, SoLuong, DonGia)
-                VALUES (
-                    $order_id,
-                    '$name',
-                    {$item['qty']},
-                    {$item['price']}
-                )
-            ");
+
+    INSERT INTO chitietdonhang
+
+    (
+        idDonHang,
+        TenMonAn,
+        SoLuong,
+        DonGia,
+        TrangThai
+    )
+
+    VALUES
+    (
+        $order_id,
+        '$name',
+        {$item['qty']},
+        {$item['price']},
+        0
+    )
+");
         }
 
         $conn->query("

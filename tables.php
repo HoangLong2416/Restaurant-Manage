@@ -116,6 +116,7 @@ body{
     border-radius:12px;
     padding:15px;
     cursor:pointer;
+    position: relative;
     transition:0.2s;
 }
 .card:hover{
@@ -151,6 +152,68 @@ body{
 .done {
     background: #e6ffe6 !important;
     border-left: 6px solid green;
+}
+/* ===== BELL ===== */
+
+.done-bell{
+
+    position:absolute;
+
+    top:10px;
+
+    right:10px;
+
+    width:34px;
+
+    height:34px;
+
+    border-radius:50%;
+
+    background:#facc15;
+
+    color:#92400e;
+
+    display:none;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:18px;
+
+    box-shadow:
+    0 4px 12px rgba(0,0,0,0.2);
+
+    animation:
+    bellRing 1s infinite;
+}
+
+.done-bell.show{
+
+    display:flex;
+}
+
+@keyframes bellRing{
+
+0%{
+transform:rotate(0);
+}
+
+25%{
+transform:rotate(15deg);
+}
+
+50%{
+transform:rotate(-15deg);
+}
+
+75%{
+transform:rotate(10deg);
+}
+
+100%{
+transform:rotate(0);
+}
 }
 
 /* BOTTOM */
@@ -267,7 +330,13 @@ body{
 <!-- TABLES -->
 <div class="tables">
 <?php foreach($tables as $id): ?>
-<div class="card" id="table-<?= $id ?>" onclick="openModal(<?= $id ?>)">
+<div class="card table-card"
+id="table-<?= $id ?>"
+data-id="<?= $id ?>"
+onclick="openModal(<?= $id ?>)">
+    <div class="done-bell">
+        🔔
+    </div>
     <h3><?= str_pad($id,2,"0",STR_PAD_LEFT) ?></h3>
     <p id="note-<?= $id ?>"></p>
 </div>
@@ -336,7 +405,41 @@ function openModal(id){
 
     currentTable = id;
 
-    let name = localStorage.getItem("name_"+id);
+    // =======================
+// XÓA CHUÔNG ĐÚNG BÀN
+// =======================
+
+const bell =
+document.querySelector(
+`#table-${id} .done-bell`
+);
+
+if(bell){
+
+    bell.classList.remove(
+        "show"
+    );
+}
+
+// chỉ xóa localStorage
+// nếu đúng bàn đang báo
+
+const tableDone =
+localStorage.getItem(
+    "tableDone"
+);
+
+if(tableDone == id){
+
+    localStorage.removeItem(
+        "tableDone"
+    );
+}
+
+    let name =
+    localStorage.getItem(
+        "name_"+id
+    );
 
     if(name){
 
@@ -345,18 +448,34 @@ function openModal(id){
         return;
     }
 
-    document.getElementById("modal").style.display="flex";
+    document.getElementById(
+        "modal"
+    ).style.display="flex";
 
-    document.getElementById("tableId").innerText = id;
+    document.getElementById(
+        "tableId"
+    ).innerText = id;
 
-    document.getElementById("customerName").value =
-        localStorage.getItem("name_"+id) || "";
+    document.getElementById(
+        "customerName"
+    ).value =
+    localStorage.getItem(
+        "name_"+id
+    ) || "";
 
-    document.getElementById("people").value =
-        localStorage.getItem("people_"+id) || "";
+    document.getElementById(
+        "people"
+    ).value =
+    localStorage.getItem(
+        "people_"+id
+    ) || "";
 
-    document.getElementById("note").value =
-        localStorage.getItem("note_"+id) || "";
+    document.getElementById(
+        "note"
+    ).value =
+    localStorage.getItem(
+        "note_"+id
+    ) || "";
 }
 
 function saveInfo(){
@@ -392,7 +511,7 @@ function updateTables(){
         let note = localStorage.getItem("note_"+i);
         let people = localStorage.getItem("people_"+i);
 
-        table.className = "card";
+        table.className = "card table-card";
 
   let ordered = localStorage.getItem(
     "ordered_"+i
@@ -410,9 +529,26 @@ else if(name){
 }
 
 /* LOAD */
-window.onload = function() {
-    updateTables();      // hiển thị text (localStorage)
-    loadTableStatus();   // hiển thị màu từ DB
+window.onload = function(){
+
+    updateTables();
+
+    loadTableStatus();
+
+    // tự mở lại bàn vừa order
+
+    const lastTable =
+    localStorage.getItem(
+        "lastTable"
+    );
+
+    if(lastTable){
+
+        currentTable =
+        lastTable;
+
+        openModal(lastTable);
+    }
 };
 /* CLOSE MODAL */
 window.onclick = function(e){
@@ -421,6 +557,7 @@ window.onclick = function(e){
     }
 }
 function goMenu(){
+
     localStorage.setItem(
         "ordered_"+currentTable,
         "1"
@@ -443,6 +580,12 @@ function goMenu(){
         "1"
     );
 
+    // lưu bàn vừa order
+    localStorage.setItem(
+        "lastTable",
+        currentTable
+    );
+
     updateTables();
 
     window.location.href =
@@ -463,7 +606,7 @@ function loadTableStatus() {
             if (!table) continue;
 
             // reset
-            table.className = "card";
+            table.className = "card table-card";
 
             // FIX: tránh undefined gây mất màu
             let status = data[i] !== undefined ? Number(data[i]) : 0;
@@ -495,7 +638,39 @@ let ordered = localStorage.getItem(
                 table.classList.add("processing");
 
             }
+            
         }
+        // =======================
+// HIỆN CHUÔNG
+// =======================
+
+const tableDone =
+localStorage.getItem(
+    "tableDone"
+);
+
+if(tableDone){
+
+    const bellCard =
+    document.querySelector(
+        `.table-card[data-id='${tableDone}']`
+    );
+
+    if(bellCard){
+
+        const bell =
+        bellCard.querySelector(
+            ".done-bell"
+        );
+
+        if(bell){
+
+            bell.classList.add(
+                "show"
+            );
+        }
+    }
+}
     })
     .catch(err => console.error("Lỗi load table:", err));
 }
@@ -531,45 +706,373 @@ function showOrders(tableId){
                     Đặt món
                 </button>
             `;
-        } else {
-            tableOrders.forEach(order => {
-                html += "<h4>Đơn #" + order.id + "</h4>";
-                
-                order.items.forEach(item => {
-                    html += `
-                        <div class="order-item">
-                            ${item.TenMonAn} x${item.SoLuong}
-                        </div>
-                    `;
-                });
-            });
+        } else{
 
-            // Thêm nút "Thanh toán" nếu có order
+    tableOrders.forEach(order => {
+
+        html += `
+
+        <div style="
+            background:#fffdf9;
+            border:1px solid #eadfce;
+            border-radius:22px;
+            overflow:hidden;
+            margin-bottom:22px;
+            box-shadow:
+            0 6px 18px rgba(0,0,0,0.05);
+        ">
+
+        <!-- HEADER -->
+
+        <div style="
+            background:
+            linear-gradient(
+                135deg,
+                #fff3e2,
+                #f9e7d2
+            );
+
+            padding:18px 22px;
+
+            border-bottom:1px solid #ecd9c2;
+
+            display:flex;
+
+            justify-content:space-between;
+
+            align-items:center;
+
+            flex-wrap:wrap;
+
+            gap:10px;
+        ">
+
+        <div>
+
+        <div style="
+            font-size:26px;
+            font-weight:800;
+            color:#2c1f1a;
+            margin-bottom:6px;
+        ">
+
+        🍽️ Bàn ${tableId}
+
+        </div>
+
+        <div style="
+            color:#7c6a58;
+            font-size:14px;
+            font-weight:600;
+        ">
+
+        Đơn #${order.id}
+        •
+        ${order.GioGui || '--:--'}
+
+        </div>
+
+        </div>
+
+        </div>
+
+        <!-- TABLE HEADER -->
+
+        <div style="
+            display:grid;
+
+            grid-template-columns:
+            0.6fr 2fr 1fr 0.8fr 1.4fr;
+
+            background:#fff8f1;
+
+            padding:14px 12px;
+
+            border-bottom:1px solid #f1e6d8;
+
+            font-weight:700;
+
+            color:#7c6a58;
+
+            text-align:center;
+
+            font-size:14px;
+        ">
+
+        <div>STT</div>
+        <div>Món ăn</div>
+        <div>Đơn giá</div>
+        <div>SL</div>
+        <div>Trạng thái</div>
+
+        </div>
+        `;
+
+        order.items.forEach((item,index)=>{
+
+            let statusHTML = '';
+
+            // DONE
+            if(Number(item.TrangThai) === 1){
+
+                statusHTML = `
+
+                <span style="
+                    background:#dcfce7;
+                    color:#15803d;
+                    padding:7px 14px;
+                    border-radius:999px;
+                    font-size:12px;
+                    font-weight:700;
+                    display:inline-flex;
+                    align-items:center;
+                    gap:6px;
+                ">
+
+                Hoàn thành
+
+                </span>
+                `;
+            }
+
+            // PROCESSING
+            else{
+
+                statusHTML = `
+
+                <span style="
+                    background:#fef3c7;
+                    color:#92400e;
+                    padding:7px 14px;
+                    border-radius:999px;
+                    font-size:12px;
+                    font-weight:700;
+                    display:inline-flex;
+                    align-items:center;
+                    gap:6px;
+                ">
+
+                Đang làm
+
+                </span>
+                `;
+            }
+
             html += `
-                <hr>
-                <button onclick="finishTable(${tableId})" style="
-                    width: 100%;
-                    padding: 10px;
-                    background: #ff6b6b;
-                    color: white;
-                    border: none;
-                    border-radius: 8px;
-                    cursor: pointer;
-                    font-weight: bold;
-                    margin-bottom: 10px;
-                "> Hoàn thành bàn </button>
-                <button onclick="goMenu()" style="
-                    width: 100%;
-                    padding: 10px;
-                    background: #2c1f1a;
-                    color: white;
-                    border: none;
-                    border-radius: 8px;
-                    cursor: pointer;
-                    font-weight: bold;
-                ">🍽️ Đặt món</button>
+
+            <div style="
+                display:grid;
+
+                grid-template-columns:
+                0.6fr 2fr 1fr 0.8fr 1.4fr;
+
+                align-items:center;
+
+                text-align:center;
+
+                padding:16px 12px;
+
+                border-bottom:1px solid #f7efe5;
+
+                background:white;
+
+                transition:.2s;
+            ">
+
+            <!-- STT -->
+
+            <div style="
+                font-weight:700;
+                color:#8b7355;
+            ">
+
+            ${index+1}
+
+            </div>
+
+            <!-- FOOD -->
+
+            <div style="
+                text-align:left;
+            ">
+
+            <div style="
+                font-size:16px;
+                font-weight:700;
+                color:#2c1f1a;
+                margin-bottom:4px;
+            ">
+
+            ${item.TenMonAn}
+
+            </div>
+
+            </div>
+
+            <!-- PRICE -->
+
+            <div style="
+                font-weight:700;
+                color:#444;
+            ">
+
+            ${Number(item.DonGia).toLocaleString()} đ
+
+            </div>
+
+            <!-- QTY -->
+
+            <div style="
+                font-weight:700;
+                color:#444;
+            ">
+
+            x${item.SoLuong}
+
+            </div>
+
+            <!-- STATUS -->
+
+            <div>
+
+            ${statusHTML}
+
+            </div>
+
+            </div>
             `;
-        }
+        });
+
+        html += `
+
+        <!-- TOTAL -->
+
+        <div style="
+            background:#fffaf5;
+
+            border-top:1px dashed #e7d3bc;
+
+            padding:20px 22px;
+
+            display:flex;
+
+            justify-content:space-between;
+
+            align-items:center;
+        ">
+
+        <div style="
+            color:#7c6a58;
+            font-size:15px;
+            font-weight:600;
+        ">
+
+        Tổng thanh toán
+
+        </div>
+
+        <div style="
+            color:#dc2626;
+            font-size:30px;
+            font-weight:800;
+            letter-spacing:0.5px;
+        ">
+
+        ${Number(order.TongTien).toLocaleString()} đ
+
+        </div>
+
+        </div>
+
+        </div>
+        `;
+    });
+
+    // ACTION BUTTONS
+
+    html += `
+
+    <div style="
+        display:flex;
+        gap:14px;
+        margin-top:12px;
+    ">
+
+    <button
+
+    onclick="finishTable(${tableId})"
+
+    style="
+        flex:1;
+
+        padding:15px;
+
+        background:
+        linear-gradient(
+            135deg,
+            #ff6b6b,
+            #ff8787
+        );
+
+        color:white;
+
+        border:none;
+
+        border-radius:16px;
+
+        cursor:pointer;
+
+        font-size:15px;
+
+        font-weight:700;
+
+        box-shadow:
+        0 6px 14px rgba(255,107,107,0.25);
+    ">
+
+    💳 Thanh toán
+
+    </button>
+
+    <button
+
+    onclick="goMenu()"
+
+    style="
+        flex:1;
+
+        padding:15px;
+
+        background:
+        linear-gradient(
+            135deg,
+            #2c1f1a,
+            #4b2e23
+        );
+
+        color:white;
+
+        border:none;
+
+        border-radius:16px;
+
+        cursor:pointer;
+
+        font-size:15px;
+
+        font-weight:700;
+
+        box-shadow:
+        0 6px 14px rgba(44,31,26,0.2);
+    ">
+
+    🍽️ Đặt thêm món
+
+    </button>
+
+    </div>
+    `;
+}
 
         document.getElementById("order-list").innerHTML = html;
     })
@@ -594,7 +1097,7 @@ function finishTable(tableId) {
     .then(data => {
 
         if (data.status === 'success') {
-            alert("✅ Đã hoàn thành! Bàn đã được reset.");
+            alert("✔ Đã hoàn thành! Bàn đã được reset.");
 
             // Reset localStorage của bàn
             localStorage.removeItem("name_" + tableId);
@@ -621,9 +1124,11 @@ function finishTable(tableId) {
 // =======================
 
 if(
+
     sessionStorage.getItem(
         "orderSuccess"
     ) === "1"
+
 ){
 
     showToast(
@@ -633,28 +1138,9 @@ if(
     sessionStorage.removeItem(
         "orderSuccess"
     );
-    
-// CHECK TOAST TỪ BẾP
-
-setInterval(()=>{
-
-    const doneMsg =
-
-    localStorage.getItem(
-        "doneToast"
-    );
-
-    if(doneMsg){
-
-        showToast(doneMsg);
-
-        localStorage.removeItem(
-            "doneToast"
-        );
-    }
-
-},1000);
 }
+
+
 
 // =======================
 // TOAST

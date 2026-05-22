@@ -5,112 +5,63 @@ require_once 'config/connect.php';
 header('Content-Type: application/json');
 
 // =======================
-// GET FILTER
+// LẤY DANH SÁCH BÀN
 // =======================
 
-$date =
-isset($_GET['date'])
-? $_GET['date']
-: '';
-
-$status =
-isset($_GET['status'])
-? $_GET['status']
-: 'all';
-
-// =======================
-// SQL
-// =======================
-// 1 = đã thanh toán
 $sql = "
-SELECT *
+
+SELECT DISTINCT idBan
+
 FROM donhang
+
 WHERE DaThanhToan = 0
+
 ";
-
-// lọc ngày
-if($date != ''){
-
-    $sql .= "
-    AND DATE(NgayGio) = '$date'
-    ";
-}
-
-// lọc trạng thái
-if($status != 'all'){
-
-    $sql .= "
-    AND TrangThai = $status
-    ";
-}
-
-$sql .= "
-ORDER BY id ASC
-";
-
-// =======================
-// QUERY
-// =======================
 
 $result = $conn->query($sql);
 
-$orders = [];
+$data = [];
 
 while($row = $result->fetch_assoc()){
 
-    $order_id = (int)$row['id'];
-
-    // =======================
-    // ITEMS
-    // =======================
-
-    $sql_items = "
-        SELECT TenMonAn, SoLuong
-        FROM chitietdonhang
-        WHERE idDonHang = $order_id
-    ";
-
-    $items_result =
-    $conn->query($sql_items);
-
-    $items = [];
-
-    while($item =
-    $items_result->fetch_assoc()){
-
-        $items[] = $item;
-    }
-
-    // =======================
-    // FORMAT
-    // =======================
-
-    $row['items'] = $items;
-
-    $row['TrangThai'] =
-    (int)$row['TrangThai'];
-
-    $row['id'] =
-    (int)$row['id'];
-
-    $row['idBan'] =
+    $idBan =
     (int)$row['idBan'];
 
-    // giờ gửi món
-    $row['GioGui'] = date(
-        'H:i',
-        strtotime($row['NgayGio'])
-    );
+    // =======================
+    // CHECK MÓN ĐANG LÀM
+    // =======================
 
-    $orders[] = $row;
+    $check = $conn->query("
+
+        SELECT COUNT(*) as total
+
+        FROM chitietdonhang c
+
+        INNER JOIN donhang d
+
+        ON c.idDonHang = d.id
+
+        WHERE d.idBan = $idBan
+
+        AND d.DaThanhToan = 0
+
+        AND c.TrangThai = 0
+    ");
+
+    $processing =
+    $check->fetch_assoc();
+
+    // còn món đang làm
+    if($processing['total'] > 0){
+
+        $data[$idBan] = 2;
+    }
+
+    // tất cả đã done
+    else{
+
+        $data[$idBan] = 1;
+    }
 }
 
-// =======================
-// JSON
-// =======================
-
-echo json_encode(
-    $orders,
-    JSON_UNESCAPED_UNICODE
-);
-?>
+echo json_encode($data);

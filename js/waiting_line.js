@@ -217,55 +217,122 @@ if(status === 0){
 
 
 // ================= UPDATE STATUS =================
-function updateStatus(id, status, btn) {
+function updateStatus(id, status, btn){
+
     console.log("CLICK:", id, status);
 
-    // loading UI
+    // loading
     if(btn){
 
-    btn.disabled = true;
+        btn.disabled = true;
 
-    btn.innerText = "ĐANG XỬ LÝ...";
-}
-
-    if (btn) btn.disabled = true;
+        btn.innerText =
+        "ĐANG XỬ LÝ...";
+    }
 
     fetch('update_status.php', {
+
         method: 'POST',
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: `id=${id}&status=${status}`
+
+        headers: {
+            'Content-Type':
+            'application/x-www-form-urlencoded'
+        },
+
+        body:
+        `id=${id}&status=${status}`
     })
+
     .then(res => res.text())
+
     .then(data => {
 
-    console.log("SERVER:", data);
 
-    // báo cho tables
-    localStorage.setItem(
+        console.log("SERVER:", data);
+        //báo cho bếp
+        showToast("Món đã hoàn thành!");
 
-    "doneToast",
+        // báo cho tables
+        localStorage.setItem(
 
-    `Đơn #${btn.dataset.order} - Bàn ${btn.dataset.table} đã xong món!`
-);
+            "tableDone",
 
-    // localhost says
-    alert("Món đã hoàn thành!");
+            btn.dataset.table
+        );
 
-    // hiệu ứng hoàn thành
-    if(status === 1 && btn){
+        // hiệu ứng done
+        if(status === 1 && btn){
 
-        btn.innerText = "ĐÃ XONG";
+            btn.innerText =
+            "ĐÃ XONG";
 
-        btn.style.background =
-        "#16a34a";
+            btn.style.background =
+            "#16a34a";
+        }
+
+        // reload
+        setTimeout(()=>{
+
+            loadOrders();
+
+        },500);
+    })
+
+    .catch(err => {
+
+        console.error(err);
+
+        if(btn){
+
+            btn.disabled = false;
+
+            btn.innerText =
+            "HOÀN THÀNH";
+        }
+    });
+}
+
+// ================= TOAST =================
+
+function showToast(message){
+
+    let toast =
+    document.getElementById(
+        "toast"
+    );
+
+    // chưa có thì tạo
+    if(!toast){
+
+        toast =
+        document.createElement(
+            "div"
+        );
+
+        toast.id = "toast";
+
+        toast.className =
+        "toast";
+
+        document.body.appendChild(
+            toast
+        );
     }
+
+    toast.innerText =
+    message;
+
+    toast.classList.add(
+        "show"
+    );
 
     setTimeout(()=>{
 
-        loadOrders();
+        toast.classList.remove(
+            "show"
+        );
 
-    },500);
-});
+    },2500);
 }
 
 // 👇 QUAN TRỌNG

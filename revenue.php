@@ -33,15 +33,46 @@ while($row = $result->fetch_assoc()){
 
     while($i = $ct->fetch_assoc()){
 
-        $items[] = [
+    $status = 0;
 
-            "name"  => $i['TenMonAn'],
+    // lấy trạng thái từ phieubep
 
-            "qty"   => $i['SoLuong'],
+    $getPB = $conn->query("
 
-            "price" => $i['DonGia']
-        ];
+        SELECT TrangThai
+
+        FROM phieubep
+
+        WHERE idDonHang = {$row['id']}
+
+        ORDER BY id DESC
+
+        LIMIT 1
+    ");
+
+    if(
+        $getPB &&
+        $getPB->num_rows > 0
+    ){
+
+        $pb =
+        $getPB->fetch_assoc();
+
+        $status =
+        (int)$pb['TrangThai'];
     }
+
+    $items[] = [
+
+        "name"   => $i['TenMonAn'],
+
+        "qty"    => $i['SoLuong'],
+
+        "price"  => $i['DonGia'],
+
+        "status" => $status
+    ];
+}
 
     $orders[] = [
 
@@ -602,12 +633,25 @@ data-price="<?= $it['price'] ?>">
 
 <td>
 
+<?php if($it['status'] == 0): ?>
+
 <span style='
-color:#16a34a;
+color:#92400e;
 font-weight:bold;
 '>
-Đã lưu
+Đang làm
 </span>
+
+<?php else: ?>
+
+<span style='
+color:#15803d;
+font-weight:bold;
+'>
+Hoàn thành
+</span>
+
+<?php endif; ?>
 
 </td>
 
