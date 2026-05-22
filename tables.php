@@ -123,6 +123,54 @@ body{
     transform:scale(1.03);
 }
 
+.table-info{
+
+    margin-top:12px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:6px;
+}
+
+.table-info .customer{
+
+    font-size:15px;
+
+    font-weight:700;
+
+    color:#2c1f1a;
+
+    word-break:break-word;
+}
+
+.table-info .people{
+
+    font-size:13px;
+
+    color:#666;
+}
+
+.table-info .note{
+
+    font-size:13px;
+
+    color:#888;
+
+    line-height:1.4;
+
+    word-break:break-word;
+
+    background:rgba(255,255,255,0.6);
+
+    padding:6px 8px;
+
+    border-radius:8px;
+
+    margin-top:4px;
+}
+
 /* CÓ KHÁCH */
 .has-data {
     background: #fff5e6;
@@ -274,26 +322,127 @@ transform:rotate(0);
 }
 
 .modal-box{
+
     background:white;
-    padding:20px;
-    border-radius:12px;
-    width:300px;
+
+    width:420px;
+
+    padding:32px;
+
+    border-radius:24px;
+
+    box-shadow:
+    0 18px 40px rgba(0,0,0,0.18);
+
+    animation:
+    modalShow .25s ease;
+}
+
+@keyframes modalShow{
+
+from{
+
+    opacity:0;
+
+    transform:
+    translateY(15px)
+    scale(.97);
+}
+
+to{
+
+    opacity:1;
+
+    transform:
+    translateY(0)
+    scale(1);
+}
 }
 
 .modal-box input{
+
     width:100%;
-    padding:8px;
-    margin-bottom:10px;
+
+    height:52px;
+
+    border:1px solid #e5e7eb;
+
+    border-radius:14px;
+
+    padding:0 16px;
+
+    margin-bottom:16px;
+
+    font-size:15px;
+
+    outline:none;
+
+    transition:.2s;
+
+    background:#fafafa;
+
+    box-sizing:border-box;
+}
+
+.modal-box input:focus{
+
+    border-color:#ff9900;
+
+    background:white;
+
+    box-shadow:
+    0 0 0 4px rgba(255,153,0,.12);
 }
 
 .modal-box button{
+
     width:100%;
-    padding:10px;
+
+    height:54px;
+
     border:none;
-    background:#ff9900;
+
+    border-radius:16px;
+
+    background:
+    linear-gradient(
+        135deg,
+        #ff9900,
+        #ffb347
+    );
+
     color:white;
-    border-radius:8px;
-     margin-top:10px; 
+
+    font-size:16px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+    margin-top:10px;
+
+    box-sizing:border-box;
+}
+
+.modal-box button:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:
+    0 10px 18px rgba(255,153,0,.22);
+}
+
+.modal-box h3{
+
+    font-size:32px;
+
+    margin-bottom:24px;
+
+    color:#2c1f1a;
+
+    font-weight:800;
 }
 </style>
 
@@ -307,7 +456,7 @@ transform:rotate(0);
 
     <div class="menu">
         <a class="active">Tables</a>
-        <a href="waiting line.php">Waiting Line</a>
+        <a href="Waiting line.php">Waiting Line</a>
         <a href="employees.php">Employees</a>
         <a href="revenue.php">Revenue</a>
     </div>
@@ -337,8 +486,18 @@ onclick="openModal(<?= $id ?>)">
     <div class="done-bell">
         🔔
     </div>
-    <h3><?= str_pad($id,2,"0",STR_PAD_LEFT) ?></h3>
-    <p id="note-<?= $id ?>"></p>
+    <h3>
+
+Bàn <?= str_pad($id,2,"0",STR_PAD_LEFT) ?>
+
+</h3>
+
+<div
+class="table-info"
+
+id="info-<?= $id ?>">
+
+</div>
 </div>
 <?php endforeach; ?>
 </div>
@@ -419,21 +578,28 @@ if(bell){
     bell.classList.remove(
         "show"
     );
-}
 
-// chỉ xóa localStorage
-// nếu đúng bàn đang báo
-
-const tableDone =
-localStorage.getItem(
-    "tableDone"
+    // xóa khỏi list done
+let doneTables =
+JSON.parse(
+    localStorage.getItem(
+        "tableDoneList"
+    ) || "[]"
 );
 
-if(tableDone == id){
+doneTables =
+doneTables.filter(
+    tableId => tableId != id
+);
 
-    localStorage.removeItem(
-        "tableDone"
-    );
+localStorage.setItem(
+
+    "tableDoneList",
+
+    JSON.stringify(
+        doneTables
+    )
+);
 }
 
     let name =
@@ -533,6 +699,8 @@ function saveInfo(){
         document.getElementById(
             "modal"
         ).style.display = "none";
+        // auto hiện right-side
+        showOrders(currentTable);
     });
 }
 
@@ -546,9 +714,19 @@ function updateTables(){
             "table-"+i
         );
 
-        let note =
+        if(!table) continue;
+
+        let infoBox =
+        document.getElementById(
+            "info-"+i
+        );
+
+        if(!infoBox) continue;
+
+        // localStorage
+        let name =
         localStorage.getItem(
-            "note_"+i
+            "name_"+i
         );
 
         let people =
@@ -556,15 +734,56 @@ function updateTables(){
             "people_"+i
         );
 
-        document.getElementById(
-            "note-"+i
-        ).innerText =
+        let note =
+        localStorage.getItem(
+            "note_"+i
+        );
 
-        (note || "") +
+        // chưa có khách
+        if(!name){
 
-        (people
-        ? " - " + people + " người"
-        : "");
+            infoBox.innerHTML = `
+
+            <div style="
+                color:#999;
+                font-size:13px;
+            ">
+
+            Chưa có khách
+
+            </div>
+            `;
+
+            continue;
+        }
+
+        // render info
+        infoBox.innerHTML = `
+
+<div class="customer">
+
+${name}
+
+</div>
+
+<div class="people">
+
+${people || 0} người
+
+</div>
+
+${
+note
+? `
+<div class="note">
+
+${note}
+
+</div>
+`
+: ''
+}
+`;
     }
 }
 
@@ -574,6 +793,10 @@ window.onload = function(){
     updateTables();
 
     loadTableStatus();
+
+    // =======================
+    // AUTO HIỆN RIGHTSIDE
+    // =======================
 
     const lastTable =
     localStorage.getItem(
@@ -592,10 +815,15 @@ window.onload = function(){
         );
     }
 };
+
 /* CLOSE MODAL */
 window.onclick = function(e){
+
     if(e.target.id==="modal"){
-        document.getElementById("modal").style.display="none";
+
+        document.getElementById(
+            "modal"
+        ).style.display="none";
     }
 }
 function goMenu(){
@@ -606,21 +834,60 @@ function goMenu(){
 
     if(!name){
 
-        alert("Vui lòng nhập thông tin khách hàng trước!");
+        alert(
+            "Vui lòng nhập thông tin khách hàng trước!"
+        );
 
         return;
     }
 
-    // lưu bàn vừa order
+    // =======================
+    // XÓA CHUÔNG BÀN ĐÃ XEM
+    // =======================
+
+    let doneTables =
+    JSON.parse(
+        localStorage.getItem(
+            "tableDoneList"
+        ) || "[]"
+    );
+
+    doneTables =
+    doneTables.filter(
+        id => id != currentTable
+    );
+
     localStorage.setItem(
+
+        "tableDoneList",
+
+        JSON.stringify(
+            doneTables
+        )
+    );
+
+    // =======================
+    // LƯU LAST TABLE
+    // =======================
+
+    localStorage.setItem(
+
         "lastTable",
+
         currentTable
     );
 
     updateTables();
 
+    // =======================
+    // CHUYỂN TRANG
+    // =======================
+
     window.location.href =
-        "orders.php?table=" + currentTable;
+
+    "orders.php?table=" +
+
+    currentTable;
 }
 // ================= LOAD TABLE STATUS =================
 function loadTableStatus() {
@@ -679,37 +946,35 @@ function loadTableStatus() {
             }
         });
 
-        // =======================
-        // HIỆN CHUÔNG
-        // =======================
+// HIỆN CHUÔNG DONE
 
-        const tableDone =
-        localStorage.getItem(
-            "tableDone"
-        );
+const doneTables =
+JSON.parse(
+    localStorage.getItem(
+        "tableDoneList"
+    ) || "[]"
+);
 
-        if(tableDone){
+doneTables.forEach(id => {
 
-            const bellCard =
-            document.querySelector(
-                `.table-card[data-id='${tableDone}']`
-            );
+    const bellCard =
+    document.querySelector(
+        `.table-card[data-id='${id}']`
+    );
 
-            if(bellCard){
+    if(!bellCard) return;
 
-                const bell =
-                bellCard.querySelector(
-                    ".done-bell"
-                );
+    const bell =
+    bellCard.querySelector(
+        ".done-bell"
+    );
 
-                if(bell){
+    if(!bell) return;
 
-                    bell.classList.add(
-                        "show"
-                    );
-                }
-            }
-        }
+    bell.classList.add(
+        "show"
+    );
+});
 
     })
 
@@ -761,15 +1026,76 @@ function showOrders(tableId){
         let html = "";
 
         if(tableOrders.length === 0){
-            html = `
-                <p>Chưa có món</p>
 
-                <button onclick="goMenu()"
-                    class="order-btn">
-                    Đặt món
-                </button>
-            `;
-        } else{
+    html = `
+
+        <p>Chưa có món</p>
+
+        <div style="
+    display:flex;
+    gap:10px;
+    margin-top:15px;
+">
+
+<button
+
+onclick="goMenu()"
+
+style="
+    flex:1;
+
+    height:50px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#ff9900;
+
+    color:white;
+
+    cursor:pointer;
+
+    font-size:15px;
+
+    font-weight:700;
+">
+
+Đặt món
+
+</button>
+
+<button
+
+onclick="cancelTable(${tableId})"
+
+style="
+    flex:1;
+
+    height:50px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#ef4444;
+
+    color:white;
+
+    cursor:pointer;
+
+    font-size:15px;
+
+    font-weight:700;
+">
+
+Hủy bàn
+
+</button>
+
+</div>
+    `;
+} else{
 
     tableOrders.forEach(order => {
 
@@ -1135,6 +1461,16 @@ function showOrders(tableId){
 
     </div>
     `;
+
+    // realtime right-side
+    setInterval(()=>{
+
+    if(currentTable){
+
+        showOrders(currentTable);
+    }
+
+},3000);
 }
 
         document.getElementById("order-list").innerHTML = html;
@@ -1177,6 +1513,76 @@ function finishTable(tableId) {
         }
     })
     .catch(err => console.error("Lỗi hoàn thành bàn:", err));
+}
+
+// HỦY BÀN
+
+function cancelTable(tableId){
+
+    if(
+        !confirm(
+            "Hủy thông tin bàn này?"
+        )
+    ){
+        return;
+    }
+
+    // reset DB
+    fetch(
+        'update_table.php',
+        {
+
+            method:'POST',
+
+            headers:{
+                'Content-Type':
+                'application/x-www-form-urlencoded'
+            },
+
+            body:
+            `id=${tableId}&status=0`
+        }
+    )
+
+    .then(()=>{
+
+        // clear localStorage
+        localStorage.removeItem(
+            "name_"+tableId
+        );
+
+        localStorage.removeItem(
+            "people_"+tableId
+        );
+
+        localStorage.removeItem(
+            "note_"+tableId
+        );
+
+        // refresh UI
+        updateTables();
+
+        loadTableStatus();
+
+        // reset right-side
+        document.getElementById(
+            "order-title"
+        ).innerText =
+
+        "Đơn hàng của bàn đang chọn";
+
+        document.getElementById(
+            "order-list"
+        ).innerHTML =
+
+        "<p>Chọn bàn để xem món</p>";
+
+        currentTable = null;
+
+        showToast(
+            "Đã hủy bàn"
+        );
+    });
 }
 
 // =======================

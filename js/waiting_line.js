@@ -307,10 +307,35 @@ function updateStatus(
         );
 
         // báo cho tables
-        localStorage.setItem(
-            "tableDone",
-            btn.dataset.table
-        );
+        // lấy danh sách chuông cũ
+        let doneTables =
+        JSON.parse(
+        localStorage.getItem(
+        "tableDoneList"
+    ) || "[]"
+);
+
+// thêm bàn mới nếu chưa có
+    if(
+    !doneTables.includes(
+        btn.dataset.table
+    )
+){
+
+    doneTables.push(
+        btn.dataset.table
+    );
+}
+
+// lưu lại
+    localStorage.setItem(
+
+    "tableDoneList",
+
+    JSON.stringify(
+        doneTables
+    )
+);
 
         // toast tables
         localStorage.setItem(
