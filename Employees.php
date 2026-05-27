@@ -68,10 +68,35 @@ $result = $conn->query("SELECT * FROM nhanvien ORDER BY id DESC");
         :root { --primary-color: #5a3d2b; --bg-color: #f4f7f6; }
         body { margin:0; font-family: 'Segoe UI', sans-serif; background-color: var(--bg-color); }
         
-        .topbar { background: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .topbar {
+    background: #fff;
+    padding: 12px 20px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    border-bottom: 1px solid #ddd;
+}
         .menu { display: flex; gap: 20px; }
-        .menu a { text-decoration: none; color: #666; font-weight: 600; padding: 5px 0; }
-        .menu a.active { color: var(--primary-color); border-bottom: 2px solid var(--primary-color); }
+        .menu a {
+
+    margin-right: 20px;
+
+    text-decoration: none;
+
+    color: #333;
+
+    font-weight: 600;
+
+    transition: 0.2s;
+}
+        .menu a:hover,.menu a.active {
+
+    color: orange;
+
+    border-bottom: 2px solid orange;
+}
 
         .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
         .page-header { text-align: center; margin-bottom: 30px; position: relative; }
@@ -105,8 +130,8 @@ $result = $conn->query("SELECT * FROM nhanvien ORDER BY id DESC");
         <a href="tables.php">Tables</a>
         <a href="Waiting line.php">Waiting line</a>
         <a href="Revenue.php">Revenue</a>
-        <a href="dashboard.php">Dashboard</a>
         <a href="Employees.php" class="active">Employees</a>
+        <a href="dashboard.php">Dashboard</a>
     </div>
     <div class="admin-profile">Admin</div>
 </div>

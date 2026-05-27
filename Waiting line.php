@@ -24,6 +24,7 @@ require_once 'config/connect.php';
         <a class="active">Waiting Line</a>
         <a href="revenue.php">Revenue</a>
         <a href="employees.php">Employees</a>
+        <a href="dashboard.php">Dashboard</a>
     </div>
 
     <div class="topbar-right">

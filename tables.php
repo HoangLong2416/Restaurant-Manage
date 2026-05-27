@@ -11,6 +11,9 @@ $tables = range(1,10);
 <meta charset="UTF-8">
 <title>Tables</title>
 
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
 <style>
 body{
     margin:0;
@@ -18,37 +21,80 @@ body{
     background:#f4f6fb;
 }
 
-/* TOPBAR */
+/* ===== TOPBAR ===== */
+
 .topbar{
-    background:#fff;
-    padding:15px 20px;
-    display:flex;
-    align-items:center;
-    gap:30px;
-    border-bottom:1px solid #ddd;
+background:white;
+padding:14px 30px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 2px 10px rgba(0,0,0,0.06);
 }
 
-.clock{
-    margin-left: auto; /* 👈 THÊM DÒNG NÀY */
-}
-
-.logo{
-    background:#2c1f1a;
-    color:#ffb366;
-    padding:10px;
-    border-radius:8px;
+.menu{
+display:flex;
+gap:25px;
+flex-wrap:wrap;
 }
 
 .menu a{
-    margin-right:20px;
-    text-decoration:none;
-    color:#666;
-    font-weight:500;
+text-decoration:none;
+font-weight:600;
+color:#666;
+padding-bottom:6px;
+transition:0.3s;
+}
+
+.menu a:hover{
+color:#d4a373;
 }
 
 .menu a.active{
-    color:#ff9900;
-    border-bottom:2px solid #ff9900;
+color:#d4a373;
+border-bottom:3px solid #d4a373;
+}
+
+/* ===== HEADER ===== */
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:30px;
+flex-wrap:wrap;
+gap:20px;
+background:#f5f2ed;
+}
+
+.logo{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.logo i{
+font-size:38px;
+color:#d4a373;
+}
+
+.logo h1{
+font-size:34px;
+color:#5a3d2b;
+}
+
+.logo p{
+font-size:14px;
+color:#777;
+margin-top:5px;
+}
+
+.clock-box{
+background:white;
+padding:12px 20px;
+border-radius:16px;
+box-shadow:0 4px 12px rgba(0,0,0,0.08);
+font-weight:600;
 }
 
 /* ===== TIME ===== */
@@ -89,8 +135,8 @@ body{
 
 .right-side{
     flex:1;
-    background:#ffe0c7;
-    border:2px solid #2e8b57;
+    background:#f8e7d5;
+    border:2px solid #d6b38a;
     border-radius:12px;
     padding:20px;
     min-height:500px;
@@ -196,7 +242,7 @@ body{
     cursor:pointer;
 }
 
-/* 🟢 hoàn thành(cái này chưa liên quan) */
+/* 🟢 hoàn thành*/
 .done {
     background: #e6ffe6 !important;
     border-left: 6px solid green;
@@ -452,19 +498,62 @@ to{
 
 <!-- TOPBAR -->
 <div class="topbar">
-    <div class="logo">🍽️</div>
 
-    <div class="menu">
-        <a class="active">Tables</a>
-        <a href="Waiting line.php">Waiting Line</a>
-        <a href="employees.php">Employees</a>
-        <a href="revenue.php">Revenue</a>
-    </div>
+<div class="menu">
 
-    <!-- CLOCK -->
-    <div class="clock" id="clock">
-        <i class="fa-solid fa-clock"></i>
-    </div>
+<a href="tables.php" class="active">
+Tables
+</a>
+
+<a href="Waiting line.php">
+Waiting Line
+</a>
+
+<a href="revenue.php">
+Revenue
+</a>
+
+<a href="employees.php">
+Employees
+</a>
+
+<a href="dashboard.php">
+Dashboard
+</a>
+
+</div>
+
+</div>
+
+<div class="header">
+
+<div class="logo">
+
+<i class="fa-solid fa-utensils"></i>
+
+<div>
+
+<h1>Restaurant Luxury</h1>
+
+<p>Fine Dining • Premium Experience</p>
+
+</div>
+
+</div>
+
+<div class="clock-box">
+
+<i class="fa-solid fa-clock"></i>
+
+<span id="clock"></span>
+
+|
+
+<i class="fa-solid fa-user"></i>
+
+
+</div>
+
 </div>
 
 <!-- FLOOR -->
@@ -520,7 +609,9 @@ id="info-<?= $id ?>">
 
 <!-- BOTTOM -->
 <div class="bottom">
-    <div>Seats: 10 tables</div>
+    <div id="table-summary">
+    Đang sử dụng: 0 / 10 bàn
+</div>
     <a href="login.php">LOG OUT</a>
 </div>
 
@@ -540,22 +631,34 @@ id="info-<?= $id ?>">
 
 <script>
 /* ===== CLOCK ===== */
-    function updateClock(){
+function updateClock(){
+
     let now = new Date();
 
-    let day = now.getDate().toString().padStart(2,'0');
-    let month = (now.getMonth()+1).toString().padStart(2,'0');
-    let year = now.getFullYear();
+    let hours =
+    now.getHours()
+    .toString()
+    .padStart(2,'0');
 
-    let hours = now.getHours().toString().padStart(2,'0');
-    let minutes = now.getMinutes().toString().padStart(2,'0');
-    let seconds = now.getSeconds().toString().padStart(2,'0');
+    let minutes =
+    now.getMinutes()
+    .toString()
+    .padStart(2,'0');
 
-    document.getElementById("clock").innerHTML =
-        `<i class="fa-solid fa-clock"></i> ${day}/${month}/${year}, ${hours}:${minutes}:${seconds}`;
+    let seconds =
+    now.getSeconds()
+    .toString()
+    .padStart(2,'0');
+
+    document.getElementById(
+        "clock"
+    ).innerText =
+
+    `${hours}:${minutes}:${seconds}`;
 }
 
 setInterval(updateClock,1000);
+
 updateClock();
 
 let currentTable = null;
@@ -787,10 +890,67 @@ ${note}
     }
 }
 
+// =======================
+// TABLE SUMMARY
+// =======================
+
+function updateTableSummary(){
+
+    let occupied = 0;
+
+    for(let i=1;i<=10;i++){
+
+        let table =
+        document.getElementById(
+            "table-"+i
+        );
+
+        if(!table) continue;
+
+        // bàn đang dùng
+        if(
+
+            table.classList.contains(
+                "has-data"
+            )
+
+            ||
+
+            table.classList.contains(
+                "processing"
+            )
+
+        ){
+
+            occupied++;
+        }
+    }
+
+    let available =
+    10 - occupied;
+
+    document.getElementById(
+        "table-summary"
+    ).innerHTML =
+
+    `
+    Đang sử dụng:
+    <b>${occupied}</b>
+    / 10 bàn
+
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+
+    Bàn trống:
+    <b>${available}</b>
+    `;
+}
+
 /* LOAD */
 window.onload = function(){
 
     updateTables();
+
+    updateTableSummary();
 
     loadTableStatus();
 
@@ -976,6 +1136,8 @@ doneTables.forEach(id => {
     );
 });
 
+updateTableSummary();
+
     })
 
     .catch(err =>
@@ -989,8 +1151,19 @@ doneTables.forEach(id => {
 // chạy lần đầu
 loadTableStatus();
 
-// chạy mỗi 2 giây
-setInterval(loadTableStatus, 2000);
+// chạy mỗi 1 giây
+setInterval(loadTableStatus, 1000);
+
+// realtime right-side chỉ chạy 1 lần
+setInterval(() => {
+
+    if(currentTable){
+
+        showOrders(currentTable);
+
+    }
+
+}, 3000);
 function showOrders(tableId){
 
     document.getElementById("order-title").innerText =
@@ -1102,8 +1275,8 @@ Hủy bàn
         html += `
 
         <div style="
-            background:#fffdf9;
-            border:1px solid #eadfce;
+            background:#fffaf5;
+            border:1px solid #e4d4c1;
             border-radius:22px;
             overflow:hidden;
             margin-bottom:22px;
@@ -1114,11 +1287,11 @@ Hủy bàn
         <!-- HEADER -->
 
         <div style="
-            background:
+           background:
             linear-gradient(
-                135deg,
-                #fff3e2,
-                #f9e7d2
+            135deg,
+            #f8efe5,
+            #efe2d2
             );
 
             padding:18px 22px;
@@ -1145,7 +1318,13 @@ Hủy bàn
             margin-bottom:6px;
         ">
 
-        🍽️ Bàn ${tableId}
+        <i class="fa-solid fa-utensils"
+        style="
+        color:#c08a4d;
+        margin-right:12px;
+        font-size:22px;
+        "></i>
+        Bàn ${tableId}
 
         </div>
 
@@ -1288,7 +1467,7 @@ Hủy bàn
             <div style="
                 font-size:16px;
                 font-weight:700;
-                color:#2c1f1a;
+                color:#4b2e23;
                 margin-bottom:4px;
             ">
 
@@ -1419,7 +1598,7 @@ Hủy bàn
         0 6px 14px rgba(255,107,107,0.25);
     ">
 
-    💳 Thanh toán
+    ✓ Hoàn tất bàn
 
     </button>
 
@@ -1455,22 +1634,13 @@ Hủy bàn
         0 6px 14px rgba(44,31,26,0.2);
     ">
 
-    🍽️ Đặt thêm món
+    <i class="fa-solid fa-plus"></i>
+    Đặt thêm món
 
     </button>
 
     </div>
     `;
-
-    // realtime right-side
-    setInterval(()=>{
-
-    if(currentTable){
-
-        showOrders(currentTable);
-    }
-
-},3000);
 }
 
         document.getElementById("order-list").innerHTML = html;
@@ -1495,22 +1665,60 @@ function finishTable(tableId) {
     .then(res => res.json())
     .then(data => {
 
-        if (data.status === 'success') {
-            alert("✔ Đã hoàn thành! Bàn đã được reset.");
+        if(data.status === 'success'){
 
-            // Reset localStorage của bàn
-            localStorage.removeItem("name_" + tableId);
-            localStorage.removeItem("people_" + tableId);
-            localStorage.removeItem("note_" + tableId);
+    // =======================
+    // CLEAR LOCAL STORAGE
+    // =======================
 
-            // Refresh UI
-            updateTables();
-            loadTableStatus();
+    localStorage.removeItem(
+        "name_" + tableId
+    );
 
-            // Xóa dữ liệu trên right-side
-            document.getElementById("order-list").innerHTML = "<p>Chọn bàn để xem món</p>";
-            document.getElementById("order-title").innerText = "Đơn hàng của bàn đang chọn";
-        }
+    localStorage.removeItem(
+        "people_" + tableId
+    );
+
+    localStorage.removeItem(
+        "note_" + tableId
+    );
+
+    // =======================
+    // RESET RIGHT SIDE
+    // =======================
+
+    document.getElementById(
+        "order-title"
+    ).innerText =
+
+    "Đơn hàng của bàn đang chọn";
+
+    document.getElementById(
+        "order-list"
+    ).innerHTML =
+
+    "<p>Chọn bàn để xem món</p>";
+
+    currentTable = null;
+
+    // =======================
+    // UPDATE UI
+    // =======================
+
+    updateTables();
+
+    updateTableSummary();
+
+    loadTableStatus();
+
+    // =======================
+    // SUCCESS
+    // =======================
+
+    alert(
+        "✓ Hoàn tất bàn thành công!"
+    );
+}
     })
     .catch(err => console.error("Lỗi hoàn thành bàn:", err));
 }
@@ -1561,9 +1769,8 @@ function cancelTable(tableId){
 
         // refresh UI
         updateTables();
-
         loadTableStatus();
-
+        updateTableSummary();
         // reset right-side
         document.getElementById(
             "order-title"

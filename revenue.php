@@ -7,6 +7,55 @@ $page = basename($_SERVER['PHP_SELF']);
 
 require_once 'config/connect.php';
 
+// ================= API REALTIME =================
+if(isset($_GET['ajax'])){
+
+    $result = $conn->query("
+
+        SELECT
+        id,
+        idBan,
+        TongTien,
+        DaThanhToan,
+        NgayGio
+        FROM donhang
+        ORDER BY NgayGio DESC
+    ");
+
+    $data = [];
+
+    while($row = $result->fetch_assoc()){
+
+        $items = [];
+
+        $ct = $conn->query("
+
+            SELECT
+            TenMonAn,
+            SoLuong,
+            DonGia,
+            TrangThai
+            FROM chitietdonhang
+            WHERE idDonHang = {$row['id']}
+        ");
+
+        while($i = $ct->fetch_assoc()){
+
+            $items[] = $i;
+        }
+
+        $row['items'] = $items;
+
+        $data[] = $row;
+    }
+
+    header('Content-Type: application/json');
+
+    echo json_encode($data);
+
+    exit;
+}
+
 /* =========================
    LẤY ĐƠN HÀNG
 ========================= */
@@ -377,8 +426,8 @@ class="<?= $page=='tables.php'?'active':'' ?>">
 Tables
 </a>
 
-<a href="waiting_line.php"
-class="<?= $page=='waiting_line.php'?'active':'' ?>">
+<a href="waiting line.php"
+class="<?= $page=='waiting line.php'?'active':'' ?>">
 Waiting Line
 </a>
 
@@ -390,6 +439,11 @@ Revenue
 <a href="employees.php"
 class="<?= $page=='employees.php'?'active':'' ?>">
 Employees
+</a>
+
+<a href="dashboard.php"
+class="<?= $page=='dashboard.php'?'active':'' ?>">
+Dashboard
 </a>
 
 </div>
@@ -657,55 +711,102 @@ new Date().toLocaleTimeString();
 
 },1000);
 
-function filterTable(){
+function loadRevenue(){
 
-let date =
-document.getElementById("dateFilter").value;
+    fetch('revenue.php?ajax=1')
 
-let status =
-document.getElementById("statusFilter").value;
+    .then(res => res.json())
 
-document.querySelectorAll(
-"#orderTable tr"
-).forEach((r,i)=>{
+    .then(data => {
 
-if(i===0) return;
+        let table = `
+        <tr>
+            <th>ID</th>
+            <th>Ngày/Giờ</th>
+            <th>Bàn</th>
+            <th>Tổng Tiền</th>
+            <th>Trạng thái</th>
+        </tr>
+        `;
 
-let show = true;
+        data.forEach(o => {
 
-if(date && r.dataset.date !== date)
-show = false;
+            let paidClass =
+            Number(o.DaThanhToan) === 1
+            ? 'paid'
+            : 'unpaid';
 
-if(status==="paid"
-&& r.dataset.paid !== "paid")
-show = false;
+            let paidText =
+            Number(o.DaThanhToan) === 1
+            ? '✔ Đã thanh toán'
+            : '❌ Chưa thanh toán';
 
-if(status==="unpaid"
-&& r.dataset.paid !== "unpaid")
-show = false;
+            let date =
+            new Date(o.NgayGio);
 
-r.style.display = show ? "" : "none";
-});
+            let ngay =
+            date.toISOString().split('T')[0];
+
+            let gio =
+            date.toLocaleTimeString(
+                'vi-VN',
+                {
+                    hour:'2-digit',
+                    minute:'2-digit'
+                }
+            );
+
+            table += `
+
+<tr
+class="order-row"
+onclick="showDetail('${o.id}')"
+data-id="${o.id}"
+data-paid="${paidClass}"
+data-date="${ngay}"
+>
+
+<td>#${o.id}</td>
+
+<td>
+${ngay}
+<br>
+${gio}
+</td>
+
+<td>Bàn ${o.idBan}</td>
+
+<td class="total">
+${Number(o.TongTien).toLocaleString()} đ
+</td>
+
+<td class="status ${paidClass}">
+${paidText}
+</td>
+
+</tr>
+`;
+        });
+
+        document.getElementById(
+            "orderTable"
+        ).innerHTML = table;
+
+    });
 }
-
-let currentOrderId = null;
-
-function showDetail(id){
-    // realtime detail
+loadRevenue(); 
+// realtime revenue
 setInterval(() => {
 
-    if(currentOrderId){
+    loadRevenue();
 
-        showDetail(currentOrderId);
-    }
+}, 1500);
 
-}, 2000);
+function showDetail(id){
 
 currentOrderId = id;
 
 let html = "";
-
-let stt = 1;
 
 html += `
 
@@ -740,8 +841,10 @@ Bàn:
 <b>${
 document.querySelector(
 `#orderTable tr[data-id='${id}'] td:nth-child(3)`
-).innerText
+)?.innerText || ''
 }</b>
+</div>
+
 </div>
 
 </div>
@@ -799,92 +902,81 @@ text-align:center;
 
 `;
 
-document.querySelectorAll(
-`#detailTable tr[data-id='${id}']`
-).forEach(r=>{
+fetch('revenue.php?ajax=1')
 
-let name =
-r.children[1].innerText;
+.then(res => res.json())
 
-let qty =
-parseInt(
-r.querySelector(".qty").innerText
-);
+.then(data => {
 
-let price =
-parseInt(
-r.querySelector(".price")
-.dataset.price
-);
+    let order =
+    data.find(o => o.id == id);
 
-let thanhTien =
-qty * price;
+    if(!order){
 
-let statusText =
-r.children[4].innerText.trim();
+        document.getElementById(
+        "detailBox"
+        ).innerHTML =
+        "<p>Không tìm thấy đơn hàng</p>";
 
-let statusHTML = ``;
+        return;
+    }
 
-// processing
-if(
-    statusText.includes("Đang làm")
-){
+    order.items.forEach((item,index)=>{
 
-    statusHTML = `
+        let thanhTien =
+        item.SoLuong * item.DonGia;
 
-    <span style="
-    background:#fef3c7;
-    color:#92400e;
+        let statusHTML = '';
 
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
+        // đang làm
+        if(Number(item.TrangThai) === 0){
 
-    min-width:90px;
-    height:34px;
+            statusHTML = `
 
-    padding:0 14px;
+            <span style="
+            background:#fef3c7;
+            color:#92400e;
+            padding:6px 12px;
+            border-radius:20px;
+            font-size:12px;
+            font-weight:bold;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            min-width:90px;
+            ">
 
-    border-radius:20px;
+            Đang làm
 
-    font-size:12px;
-    font-weight:bold;
+            </span>
+            `;
+        }
 
-    white-space:nowrap;
-">
+        // hoàn thành
+        else{
 
-    Đang làm
+            statusHTML = `
 
-</span>
-`;
-}
+            <span style="
+            background:#dcfce7;
+            color:#15803d;
+            padding:6px 12px;
+            border-radius:20px;
+            font-size:12px;
+            font-weight:bold;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            min-width:90px;
+            ">
 
-// done
-else{
+            Hoàn thành
 
-    statusHTML = `
+            </span>
+            `;
+        }
 
-    <span style="
-    background:#dcfce7;
-    color:#15803d;
-    padding:6px 10px;
-    border-radius:18px;
-    font-size:11px;
-    font-weight:bold;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    white-space:nowrap;
-    min-width:90px;
-    ">
-
-    Hoàn thành
-
-    </span>
-    `;
-}
-
-html += `
+        html += `
 
 <div style="
 display:grid;
@@ -898,7 +990,7 @@ background:white;
 border-bottom:1px solid #eee;
 ">
 
-<div>${stt++}</div>
+<div>${index + 1}</div>
 
 <div style="
 font-weight:600;
@@ -907,25 +999,26 @@ text-align:left;
 padding-left:10px;
 ">
 
-${name}
+${item.TenMonAn}
 
 </div>
 
 <div>
-<span style="
-white-space:nowrap;
-font-weight:600;
-">
-${price.toLocaleString()} đ
-</span>
+
+${Number(item.DonGia).toLocaleString()} đ
+
 </div>
 
 <div>
-${qty}
+
+${item.SoLuong}
+
 </div>
 
 <div>
+
 ${statusHTML}
+
 </div>
 
 <div style="
@@ -933,17 +1026,16 @@ font-weight:bold;
 color:#444;
 ">
 
-${thanhTien.toLocaleString()} đ
+${Number(thanhTien).toLocaleString()} đ
 
 </div>
 
 </div>
 
 `;
+    });
 
-});
-
-html += `
+    html += `
 
 <div style="
 display:flex;
@@ -962,15 +1054,7 @@ color:#dc2626;
 font-size:18px;
 ">
 
-${
-Number(
-document.querySelector(
-`#orderTable tr[data-id='${id}'] .total`
-)
-.innerText
-.replace(/[^\d]/g,'')
-).toLocaleString()
-} đ
+${Number(order.TongTien).toLocaleString()} đ
 
 </div>
 
@@ -983,7 +1067,21 @@ document.querySelector(
 document.getElementById(
 "detailBox"
 ).innerHTML = html;
+
+});
+
 }
+
+// realtime detail
+setInterval(() => {
+
+    if(currentOrderId){
+
+        showDetail(currentOrderId);
+
+    }
+
+}, 1000);
 
 function printCurrentBill(){
 
