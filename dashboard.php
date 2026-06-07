@@ -16,14 +16,12 @@ $currentDay   = (int)date('d', strtotime($filterDate));
 // MỐC THỜI GIAN THỰC TẾ NGOÀI ĐỜI THỰC
 $todayStr = date('Y-m-d'); 
 $todayTimestamp = strtotime($todayStr); // Dùng mốc này để chặn mọi dữ liệu tương lai
-
 $filterTimestamp = strtotime($filterDate); // Mốc ngày đang chọn để ẩn bớt cột trên biểu đồ
 
 // ==========================================
 // 2. TÍNH TOÁN DOANH THU TỪNG NGÀY TRONG THÁNG
 // ==========================================
 $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $currentMonth, $currentYear);
-
 $monthlyDataCleaned = []; // Mảng lưu trữ doanh thu chuẩn của từng ngày [1 -> 31]
 $chartLabels = [];
 $chartData   = [];
@@ -37,12 +35,7 @@ for ($d = 1; $d <= $daysInMonth; $d++) {
         $dayRev = 0;
     } else {
         // Quét số THẬT từ Database cho các ngày từ hiện tại trở về quá khứ
-        $sqlCheckDay = "
-        SELECT SUM(TongTien) as revenue
-        FROM donhang
-        WHERE DATE(NgayGio) = '$dateString'
-        AND DaThanhToan = 1
-";
+        $sqlCheckDay = "SELECT SUM(TongTien) as revenue FROM donhang WHERE DATE(NgayGio) = '$dateString'";
         $resCheckDay = $conn->query($sqlCheckDay);
         
         $realRev = 0;
@@ -74,17 +67,14 @@ for ($d = 1; $d <= $daysInMonth; $d++) {
 }
 
 // ==========================================
-// 3. TÍNH TOÁN CÁC Ô CARD SỐ LIỆU THEO LỊCH TUẦN THỰC TẾ
+// 3. TÍNH TOÁN CÁC Ô CARD SỐ LIỆU THEO LỊCH TUẦW THỰC TẾ
 // ==========================================
-
 // --- A. Doanh thu đúng NGÀY đang chọn ---
 $realDayRevenue = isset($monthlyDataCleaned[$currentDay]) ? $monthlyDataCleaned[$currentDay] : 0; 
-
 
 // --- B. Doanh thu TUẦN CHUẨN ---
 $dayOfWeek = date('w', $filterTimestamp); 
 $startOfWeekTimestamp = strtotime("-$dayOfWeek days", $filterTimestamp);
-
 $realWeekRevenue = 0;
 $weekStartStr = date('d/m', $startOfWeekTimestamp);
 $weekEndStr = '';
@@ -126,23 +116,13 @@ for ($i = 0; $i < 7; $i++) {
 // --- C. Doanh thu THÁNG (Tổng của mảng đã xử lý chặn tương lai ở trên) ---
 $realMonthRevenue = array_sum($monthlyDataCleaned);
 
-
-// --- D. Doanh thu NĂM (Chỉ tính dữ liệu thực tế từ Quá khứ đến Ngày hôm nay) ---
-// Quét toàn bộ đơn hàng thật trong năm 2026 tính đến thời điểm hiện tại ngoài đời thực
-    $sqlYearReal = "
-    SELECT SUM(TongTien) as revenue
-    FROM donhang
-    WHERE YEAR(NgayGio) = $currentYear
-    AND DATE(NgayGio) <= '$todayStr'
-    AND DaThanhToan = 1
-    ";
+// --- D. Doanh thu NĂM ---
+$sqlYearReal = "SELECT SUM(TongTien) as revenue FROM donhang WHERE YEAR(NgayGio) = $currentYear AND DATE(NgayGio) <= '$todayStr'";
 $resYearReal = $conn->query($sqlYearReal);
 $yearRealRevenue = 0;
 if ($resYearReal && $rowY = $resYearReal->fetch_assoc()) {
     $yearRealRevenue = $rowY['revenue'] ? (float)$rowY['revenue'] : 0;
 }
-
-// Tính toán phần dữ liệu nền giả lập cho các tháng đã qua trong năm (Ví dụ mặc định nền năm là 120M)
 $realYearRevenue = 120450000 + $yearRealRevenue; 
 ?>
 
@@ -161,35 +141,13 @@ $realYearRevenue = 120450000 + $yearRealRevenue;
         body{ background:#f4f7f6; color: #333; }
 
         .topbar {
-    background: #fff;
-    padding: 12px 20px;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    border-bottom: 1px solid #ddd;
-}
+            background: #ffffff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #eee; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000;
+        }
         .menu { display: flex; gap: 25px; }
-        .menu a {
-
-    margin-right: 20px;
-
-    text-decoration: none;
-
-    color: #333;
-
-    font-weight: 600;
-
-    transition: 0.2s;
-}
-        .menu a:hover, .menu a.active {
-
-    color: orange;
-
-    border-bottom: 2px solid orange;
-}
-        .admin-profile {color: #666; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px;}
+        .menu a { text-decoration: none; color: #666; font-weight: 600; font-size: 15px; padding: 8px 0; transition: 0.3s; border-bottom: 3px solid transparent; }
+        .menu a:hover, .menu a.active { color: #5a3d2b; border-bottom: 3px solid #5a3d2b; }
+        .admin-profile { font-weight: bold; color: #555; display: flex; align-items: center; gap: 8px; }
 
         .container{ max-width:1200px; margin: 30px auto; padding: 0 20px; }
         
@@ -202,6 +160,7 @@ $realYearRevenue = 120450000 + $yearRealRevenue;
         }
         .date-picker-box input[type="date"] { border: 1px solid #ddd; padding: 6px 10px; border-radius: 6px; outline: none; }
 
+        /* ĐÃ ĐƯA VỀ LẠI GRID HÀNG NGANG 4 Ô */
         .cards-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -221,7 +180,36 @@ $realYearRevenue = 120450000 + $yearRealRevenue;
         .card-title { font-size: 13px; color: #888; text-transform: uppercase; font-weight: 600; }
         .card-value { font-size: 22px; font-weight: bold; color: #333; margin-top: 5px; }
 
+        /* KHỐI BIỂU ĐỒ NẰM BÊN DƯỚI DÀN TRẢI ĐẦY ĐỦ KHÔNG GIAN */
         .chart-box{ background:white; padding:30px; border-radius:20px; box-shadow:0 4px 15px rgba(0,0,0,0.05); }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .toggle-chart-btn {
+            background: #f4f7f6;
+            border: 1px solid #e0e0e0;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #5a3d2b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .toggle-chart-btn:hover {
+            background: #5a3d2b;
+            color: white;
+            border-color: #5a3d2b;
+        }
+
         .chart-container { position: relative; height: 380px; width: 100%; }
     </style>
 </head>
@@ -230,10 +218,10 @@ $realYearRevenue = 120450000 + $yearRealRevenue;
 <div class="topbar">
     <div class="menu">
         <a href="tables.php">Tables</a>
-        <a href="Waiting line.php">Waiting line</a>
-        <a href="revenue.php">Revenue</a>
-        <a href="Employees.php">Employees</a>
+        <a href="Waiting_line.php">Waiting line</a>
+        <a href="Revenue.php">Revenue</a>
         <a href="dashboard.php" class="active">Dashboard</a>
+        <a href="Employees.php">Employees</a>
     </div>
     <div class="admin-profile"><i class="fa-solid fa-circle-user"></i> Admin</div>
 </div>
@@ -269,7 +257,13 @@ $realYearRevenue = 120450000 + $yearRealRevenue;
     </div>
 
     <div class="chart-box">
-        <h3 style="margin-bottom: 20px; color: #5a3d2b; font-size: 16px;"><i class="fa-solid fa-chart-bar"></i> Biểu đồ chi tiết doanh thu các ngày trong tháng</h3>
+        <div class="chart-header">
+            <h3 style="color: #5a3d2b; font-size: 16px;"><i class="fa-solid fa-chart-bar"></i> Biểu đồ chi tiết doanh thu các ngày trong tháng</h3>
+            
+            <button class="toggle-chart-btn" id="toggleChartBtn" onclick="toggleChartType()">
+                <i class="fa-solid fa-chart-line"></i> Chuyển sang biểu đồ đường
+            </button>
+        </div>
         <div class="chart-container">
             <canvas id="monthlyChart"></canvas>
         </div>
@@ -277,75 +271,127 @@ $realYearRevenue = 120450000 + $yearRealRevenue;
 </div>
 
 <script>
+// 1. HÀM CHUYỂN ĐỔI NGÀY TRÊN LỊCH (GIỮ NGUYÊN)
 function changeDashboardDate(dateVal) {
     if(dateVal) { window.location.href = '?filter_date=' + dateVal; }
 }
 
+// 2. LẤY DỮ LIỆU TỪ PHP SANG JAVASCRIPT
 const targetActiveDay = <?= $currentDay ?>;
+const chartLabelsData = <?= json_encode($chartLabels) ?>;
+const chartValuesData = <?= json_encode($chartData) ?>;
 
 Chart.register(ChartDataLabels);
 
+// 3. XỬ LÝ LƯU TRẠNG THÁI BIỂU ĐỒ VÀO LOCALSTORAGE
+// Nếu chưa từng bấm nút thì mặc định ban đầu luôn là 'bar' (Cột)
+let currentChartType = localStorage.getItem('preferredChartType') || 'bar'; 
+let monthlyChart = null;
 const ctx = document.getElementById('monthlyChart').getContext('2d');
-const monthlyChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: <?= json_encode($chartLabels) ?>, 
-        datasets: [{
-            label: 'Doanh thu ngày (VNĐ)',
-            data: <?= json_encode($chartData) ?>, 
-            backgroundColor: 'rgba(230, 126, 34, 0.85)',
-            borderColor: 'rgba(211, 84, 0, 1)',
-            borderWidth: 1,
-            borderRadius: 4,
-            barPercentage: 0.7
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: { display: false },
-            datalabels: {
-                anchor: 'end',
-                align: 'top',
-                offset: 2,
-                font: {
-                    weight: 'bold',
-                    size: 11,
-                    family: 'Segoe UI'
-                },
-                color: '#d35400',
-                formatter: function(value, context) {
-                    if (value === null || value === 0) return null; 
-                    if ((context.dataIndex + 1) === targetActiveDay) {
-                        return value.toLocaleString('vi-VN') + ' đ';
-                    }
-                    return null; 
-                }
-            }
+
+// 4. HÀM KHỞI TẠO BIỂU ĐỒ
+function initChart(type) {
+    if (monthlyChart) {
+        monthlyChart.destroy(); 
+    }
+
+    const datasetConfig = {
+        label: 'Doanh thu ngày (VNĐ)',
+        data: chartValuesData,
+        borderWidth: type === 'bar' ? 1 : 3,
+        borderRadius: type === 'bar' ? 4 : 0,
+        barPercentage: 0.7,
+        fill: type === 'line' ? true : false, 
+        backgroundColor: type === 'bar' ? 'rgba(230, 126, 34, 0.85)' : 'rgba(230, 126, 34, 0.15)',
+        borderColor: 'rgba(211, 84, 0, 1)',
+        tension: type === 'line' ? 0.25 : 0, 
+        pointBackgroundColor: 'rgba(211, 84, 0, 1)',
+        pointRadius: type === 'line' ? 4 : 0,
+        pointHoverRadius: 6
+    };
+
+    monthlyChart = new Chart(ctx, {
+        type: type,
+        data: {
+            labels: chartLabelsData,
+            datasets: [datasetConfig]
         },
-        scales: {
-            y: {
-                beginAtZero: true,
-                grace: '10%', 
-                grid: { color: 'rgba(0, 0, 0, 0.03)' },
-                ticks: {
-                    callback: function(value) {
-                        return (value / 1000000).toLocaleString('vi-VN') + ' Triệu';
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                datalabels: {
+                    anchor: 'end',
+                    align: 'top',
+                    offset: 2,
+                    font: {
+                        weight: 'bold',
+                        size: 11,
+                        family: 'Segoe UI'
+                    },
+                    color: '#d35400',
+                    formatter: function(value, context) {
+                        if (value === null || value === 0) return null; 
+                        if ((context.dataIndex + 1) === targetActiveDay) {
+                            return value.toLocaleString('vi-VN') + ' đ';
+                        }
+                        return null; 
                     }
                 }
             },
-            x: { 
-                grid: { display: false }, 
-                ticks: { 
-                    font: { size: 10 },
-                    maxRotation: 45,
-                    minRotation: 45
-                } 
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grace: '10%', 
+                    grid: { color: 'rgba(0, 0, 0, 0.03)' },
+                    ticks: {
+                        callback: function(value) {
+                            return (value / 1000000).toLocaleString('vi-VN') + ' Triệu';
+                        }
+                    }
+                },
+                x: { 
+                    grid: { display: false }, 
+                    ticks: { 
+                        font: { size: 10 },
+                        maxRotation: 45,
+                        minRotation: 45
+                    } 
+                }
             }
         }
+    });
+
+    // Cập nhật lại phần chữ và icon của nút bấm cho đúng với trạng thái đang hiển thị
+    updateButtonUI(type);
+}
+
+// 5. HÀM CẬP NHẬT GIAO DIỆN NÚT BẤM
+function updateButtonUI(type) {
+    const btn = document.getElementById('toggleChartBtn');
+    if (type === 'line') {
+        btn.innerHTML = '<i class="fa-solid fa-chart-bar"></i> Chuyển sang biểu đồ cột';
+    } else {
+        btn.innerHTML = '<i class="fa-solid fa-chart-line"></i> Chuyển sang biểu đồ đường';
     }
-});
+}
+
+// 6. HÀM XỬ LÝ KHI BẤM NÚT CHUYỂN ĐỔI (CÓ LƯU TRẠNG THÁI)
+function toggleChartType() {
+    if (currentChartType === 'bar') {
+        currentChartType = 'line';
+    } else {
+        currentChartType = 'bar';
+    }
+    
+    // Lưu lựa chọn của người dùng vào trình duyệt
+    localStorage.setItem('preferredChartType', currentChartType);
+    initChart(currentChartType);
+}
+
+// Chạy lần đầu tiên khi mở trang hoặc sau khi reload: Tự động check trạng thái cũ để vẽ
+initChart(currentChartType);
 </script>
 
 </body>

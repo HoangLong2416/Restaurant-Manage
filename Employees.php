@@ -56,6 +56,19 @@ if (isset($_POST['update'])) {
 
 // --- LẤY DANH SÁCH NHÂN VIÊN TỪ DATABASE ---
 $result = $conn->query("SELECT * FROM nhanvien ORDER BY id DESC");
+
+session_start();
+
+if (!isset($_SESSION['user_id'])) {
+
+    header("Location: login.php");
+    exit();
+}
+
+if ($_SESSION['role'] != 0) {
+
+    die("Không có quyền truy cập");
+}
 ?>
 
 <!DOCTYPE html>
@@ -133,7 +146,21 @@ $result = $conn->query("SELECT * FROM nhanvien ORDER BY id DESC");
         <a href="Employees.php" class="active">Employees</a>
         <a href="dashboard.php">Dashboard</a>
     </div>
-    <div class="admin-profile">Admin</div>
+    <?php
+
+$roles = [
+    0 => 'Admin',
+    1 => 'Bếp',
+    2 => 'Bồi bàn'
+];
+
+echo $_SESSION['name'] .
+' (' .
+$roles[$_SESSION['role']] .
+')';
+
+?>
+    
 </div>
 
 <div class="container">

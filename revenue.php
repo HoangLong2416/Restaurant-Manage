@@ -123,6 +123,19 @@ while($row = $result->fetch_assoc()){
         "paid"  => (int)$row['DaThanhToan']
     ];
 }
+
+session_start();
+
+if (!isset($_SESSION['user_id'])) {
+
+    header("Location: login.php");
+    exit();
+}
+
+if ($_SESSION['role'] != 0) {
+
+    die("Không có quyền truy cập");
+}
 ?>
 
 <!DOCTYPE html>

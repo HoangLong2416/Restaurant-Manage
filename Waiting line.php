@@ -1,5 +1,21 @@
 <?php
 require_once 'config/connect.php';
+
+session_start();
+
+if (!isset($_SESSION['user_id'])) {
+
+    header("Location: login.php");
+    exit();
+}
+
+if (
+    $_SESSION['role'] != 0 &&
+    $_SESSION['role'] != 1
+) {
+
+    die("Không có quyền truy cập");
+}
 ?>
 
 <!DOCTYPE html>
@@ -28,7 +44,20 @@ require_once 'config/connect.php';
     </div>
 
     <div class="topbar-right">
-        <span id="live-time">--:--:--</span> | Admin
+        <span id="live-time">--:--:--</span> | <?php
+
+$roles = [
+    0 => 'Admin',
+    1 => 'Bếp',
+    2 => 'Bồi bàn'
+];
+
+echo $_SESSION['name'] .
+' (' .
+$roles[$_SESSION['role']] .
+')';
+
+?>
     </div>
 </div>
 
